@@ -1,0 +1,117 @@
+@keyframes confetti {
+  to {
+    transform: translate(-50px, 112vh) rotate(680deg);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.91);
+  }
+  55% {
+    transform: translateY(-5px) scale(1.05);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes flip {
+  from {
+    transform: perspective(900px) rotateY(-49deg) translateX(24px);
+    opacity: 0.2;
+  }
+}
+@keyframes deal {
+  from {
+    transform: translateY(25px) rotate(4deg);
+    opacity: 0.4;
+  }
+}
+@keyframes shuffle {
+  0% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(-7deg) translateX(-8px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.93);
+  }
+}
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -92px);
+  }
+}
+.enter .stack .task,
+.enter .question {
+  animation: flip 0.33s ease-out;
+}
+.enter .how,
+.modal,
+.enter .qMini {
+  animation: deal 0.24s ease-out;
+}
+.enter .modeList img,
+.enter .tile img {
+  animation: shuffle 0.36s ease-out;
+}
+.person.on .avatar,
+.person.on b,
+.payout span,
+.enter .active {
+  animation: pop 0.25s ease-out;
+}
+.floatPoints {
+  animation: float 1.28s ease-out both;
+}
+.celebration,
+.miniCup,
+.pod {
+  animation: reveal 0.38s ease-out;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover {
+    filter: brightness(1.075);
+  }
+  .banner:not(:disabled):hover {
+    filter: brightness(1.015);
+  }
+  .banner:hover .play svg {
+    transform: translateX(5px);
+  }
+  .heroArt {
+    transition: transform 0.32s ease;
+    transform-origin: bottom;
+  }
+  .banner:hover .heroArt {
+    transform: scale(1.022) rotate(1deg);
+  }
+  nav button:not(.selected):hover {
+    color: white;
+  }
+}
+.still * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

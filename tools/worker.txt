@@ -1,0 +1,107 @@
+const PREFIX = 'semero-static-',
+  CACHE = PREFIX + VERSION;
+const root = self.registration.scope;
+const url = (path) => new URL(path, root).href;
+const urls = new Set(FILES.map(([path]) => url(path)));
+
+async function send(type, extra = {}) {
+  for (const client of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) {
+    if (client.url.startsWith(root)) client.postMessage({ type, version: VERSION, ...extra });
+  }
+}
+async function batches(items, work) {
+  let cursor = 0,
+    failure;
+  await Promise.all(
+    Array.from({ length: 6 }, async () => {
+      while (cursor < items.length && !failure) {
+        try {
+          await work(items[cursor++]);
+        } catch (e) {
+          failure = e;
+        }
+      }
+    }),
+  );
+  if (failure) throw failure;
+}
+async function valid(response, hash) {
+  if (!response || !response.ok || response.redirected) return false;
+  const bytes = await response.arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return btoa(String.fromCharCode(...digest)) === hash;
+}
+let pending;
+function ensure() {
+  if (!pending) pending = check().finally(() => (pending = null));
+  return pending;
+}
+async function check() {
+  try {
+    const cache = await caches.open(CACHE),
+      missing = [];
+    await batches(FILES, async (file) => {
+      if (!(await valid(await cache.match(url(file[0])), file[1]))) missing.push(file);
+    });
+    if (missing.length) {
+      let count = FILES.length - missing.length,
+        last = -1;
+      async function progress() {
+        const n = Math.min(99, Math.floor((count * 100) / FILES.length));
+        if (n !== last) {
+          last = n;
+          await send('progress', { n });
+        }
+      }
+      await progress();
+      await batches(missing, async ([file, hash]) => {
+        const req = new Request(url(file), { cache: 'reload', credentials: 'same-origin' });
+        const response = await fetch(req);
+        if (!(await valid(response.clone(), hash))) throw Error(file);
+        await cache.put(url(file), response);
+        count++;
+        await progress();
+      });
+      await batches(FILES, async ([file, hash]) => {
+        if (!(await valid(await cache.match(url(file)), hash))) throw Error(file);
+      });
+    }
+    return missing.length > 0;
+  } catch (e) {
+    await send('failed');
+    throw e;
+  }
+}
+self.addEventListener('install', (e) => e.waitUntil(ensure().then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    (async () => {
+      await self.clients.claim();
+      await ensure();
+      for (const key of await caches.keys())
+        if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+      await send('ready', { changed: true });
+    })(),
+  ),
+);
+self.addEventListener('message', (e) => {
+  if (e.data?.type === 'check')
+    e.waitUntil(
+      ensure()
+        .then((changed) => {
+          if (self.registration.active?.state === 'activated' && !self.registration.installing)
+            return send('ready', { changed: changed || e.data.retry });
+        })
+        .catch(() => {}),
+    );
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const requestURL = new URL(e.request.url);
+  if (requestURL.origin !== self.location.origin) return;
+  requestURL.search = '';
+  requestURL.hash = '';
+  const key = e.request.mode === 'navigate' ? url('index.html') : requestURL.href;
+  if (urls.has(key))
+    e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(key)) || fetch(e.request)));
+});
