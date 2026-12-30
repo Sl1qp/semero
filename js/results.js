@@ -3,7 +3,7 @@ import { players, ids, names } from './players.js';
 import { scores, stats, logEvents, leaderboard, date } from './scoring.js';
 import { main, ghost, header, title, caption, ava, icon, img, grid, scoreText, toast } from './ui.js';
 
-const labels = [
+export const labels = [
   'Главный неадекват года',
   'Оскар местного значения',
   'Читает мысли',
@@ -21,11 +21,11 @@ const desc = [
   'Самое быстрое угадывание',
   'По решению компании',
 ];
-export function finish() {
-  const events = logEvents(),
+export function awardsFor(log) {
+  const events = logEvents(null, log),
     { best, explain, guess, predict, chosen, fastest } = stats(events);
-  const awards = [
-    scores()
+  return [
+    scores('all', log)
       .filter((x) => x.place === 1)
       .map((x) => x.i),
     best(explain),
@@ -37,7 +37,9 @@ export function finish() {
       : [],
     [],
   ];
-  D.finished = { date: Date.now(), awards };
+}
+export function finish() {
+  D.finished = { date: Date.now(), awards: awardsFor(D) };
   D.c = null;
   D.w = null;
   D.current = null;
@@ -51,7 +53,7 @@ export function revealPlace(n) {
   return (
     '<div class="celebration">' +
     img('games/cup', 'miniCup') +
-    caption('Семеро неадекватных') +
+    caption('Игрулики') +
     title(n + ' место') +
     '<div class="awardFaces">' +
     rows.map(({ i }) => ava(i, rows.length > 3 ? 83 : 125)).join('') +
@@ -123,9 +125,8 @@ export async function makePoster(log) {
   }
   box(0, 0, 1080, 1550, 0, bg);
   box(36, 36, 1008, 350, 55, lime);
-  text('СЕМЕРО', 82, 145, 73, bg, 'Unbounded');
-  text('НЕАДЕКВАТНЫХ', 82, 228, 63, bg, 'Unbounded', 628);
-  text(date(when), 82, 322, 35, bg);
+  text('ИГРУЛИКИ', 82, 203, 86, bg, 'Unbounded', 628);
+  text(date(when), 82, 288, 35, bg);
   ctx.drawImage(cup, 740, 65, 283, 286);
   scores('all', log).forEach(({ i, n, place }, j) => {
     const y = 415 + j * 125,
@@ -163,12 +164,12 @@ export async function makePoster(log) {
   );
 }
 export async function sharePoster(blob, share) {
-  const name = 'semero.png';
+  const name = 'igruliki.png';
   if (share && navigator.share) {
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: 'Семеро неадекватных' });
+        await navigator.share({ files: [file], title: 'Игрулики' });
         return;
       } catch (e) {
         if (e.name === 'AbortError') return;

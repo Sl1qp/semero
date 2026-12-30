@@ -1,3 +1,4 @@
+import { modeBar } from './room-view.js';
 import { D } from './storage.js';
 import { players, gameName } from './players.js';
 import {
@@ -62,7 +63,8 @@ function banner(c) {
 export function home() {
   const top = scores().slice(0, 3);
   return (
-    `<header class="mast">${img('games/logo', 'logo')}<h1>Семеро неадекватных</h1>${ib('settings', 'settings', 'Настройки')}</header>` +
+    `<header class="mast">${img('games/logo', 'logo')}<h1>Игрулики</h1>${ib('settings', 'settings', 'Настройки')}</header>` +
+    modeBar('home') +
     (D.finished ? main('final', icon('rank') + 'Итоги вечера') : '') +
     (D.draft ? main('draft', icon('pen') + 'Продолжить начисление') : '') +
     ['c', 'w']

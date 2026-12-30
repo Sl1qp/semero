@@ -233,6 +233,6 @@ export function backup() {
   // No transient selections are persisted. Votes are only ever stored as totals.
   download(
     new Blob([JSON.stringify(copy)], { type: 'application/json' }),
-    'semero-' + new Date().toISOString().slice(0, 10) + '.json'
+    'igruliki-' + new Date().toISOString().slice(0, 10) + '.json'
   );
 }

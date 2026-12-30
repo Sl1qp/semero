@@ -31,6 +31,8 @@ import { profile, ranking, journal, undoable, makeDraft, editor, manualEntry } f
 import { finish, places, revealPlace, finalView, makePoster, sharePoster } from './results.js';
 import { connect, offlineStatus } from './offline.js';
 
+import { launchOnline, onlineAction, quitOnline, validRoute } from './online.js';
+
 let person = 0,
   page = 'home',
   category = 0,
@@ -104,6 +106,7 @@ function confirmBox(t, desc, yes, fn) {
   $('#dialog button:last-child').focus({ preventScroll: true });
 }
 function go(next) {
+  if (page === 'online') quitOnline();
   hidePeek();
   dismiss();
   ballot = null;
@@ -350,7 +353,21 @@ function newEvening() {
     }
   );
 }
+function enterOnline(route) {
+  dismiss();
+  page = 'online';
+  nav.hidden = true;
+  nav.replaceChildren();
+  document.body.dataset.page = page;
+  app.className = 'inner net';
+  launchOnline(() => go('home'), confirmBox, route);
+}
 function handle(full) {
+  if (full.startsWith('net:')) {
+    if (page === 'online') return onlineAction(full);
+    if (full !== 'net:home') enterOnline(full === 'net:tv' ? '#tv' : '#room');
+    return;
+  }
   const [a, v, x] = full.split(':'),
     n = Number(v);
   const { c, w, draft: d, prefs: p } = D;
@@ -731,7 +748,7 @@ document.addEventListener('click', (e) => {
   lastY = e.clientY;
   unlockSound();
   handle(full);
-  save();
+  if (page !== 'online') save();
 });
 function peek() {
   if (page !== 'c' || locked || D.c.phase !== 'clock') return;
@@ -797,5 +814,11 @@ $('#file').addEventListener('change', async (e) => {
     toast('Файл повреждён или имеет другой формат');
   }
 });
-render();
+function route() {
+  if (validRoute()) enterOnline(location.hash);
+  else if (page === 'online') go('home');
+  else render();
+}
+window.addEventListener('hashchange', route);
+route();
 connect();

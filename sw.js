@@ -1,4 +1,4 @@
-const VERSION='3ef386de100ccf33';
+const VERSION='e911700a2a92978d';
 const FILES=[
  [
   "assets/avatars/0.webp",
@@ -797,6 +797,10 @@ const FILES=[
   "p/5VcIplOCuxyc7//0Qi6+maW5QYgzk2KXfwr0ai6A4="
  ],
  [
+  "css/online.css",
+  "Y8DVySvI1E29NZD5CdVn8lxZi0vjMrntxO1y3uAY86c="
+ ],
+ [
   "css/responsive.css",
   "vfvEbNC6E41VZ2/V9nrBVE4HEapFt4uKUxKmWfeqf08="
  ],
@@ -818,11 +822,19 @@ const FILES=[
  ],
  [
   "index.html",
-  "xKv84T6rzxt7Infbl903Xdq3Hf7RhEnLPvdOI3e14rw="
+  "zOk3lB/94yPrWreaCEJ9uv4LxwFxntnDcgMIQNR62qM="
  ],
  [
   "js/app.js",
-  "1zc1qUvm9lftij4GV5ZiHswz8rU/v9aQg+MF3SdAaaU="
+  "7jevfbZxA6uVpUHgVMNBCu1MQqFeWiwQQX/ubGLPklc="
+ ],
+ [
+  "js/board.js",
+  "ZRpZkewRPBwJh6AXEzy/5Uyun2GyuGRc/5i+Z3BOh7c="
+ ],
+ [
+  "js/connection.js",
+  "kD2r8v7K0uDVsQQt0IQRP5ieiPRrVct9RWs+59MnNVM="
  ],
  [
   "js/crocodile.js",
@@ -834,11 +846,15 @@ const FILES=[
  ],
  [
   "js/navigation.js",
-  "uTMWKv6ytCRg9jrQuGp6r2aO3U9rlKIxld2q2ySMssw="
+  "zEB9VRJluvCJM7x7a+mbzvZRY+EQRs09ucoivJHSGnE="
  ],
  [
   "js/offline.js",
   "X2J+28bHHzVjarHYYakhz3swBszegDLVqY2PyukkdI0="
+ ],
+ [
+  "js/online.js",
+  "RBZTOXSoO4i4HF4AKpU7jOuRQSSjm2ZHkxNulxjxodA="
  ],
  [
   "js/players.js",
@@ -846,7 +862,15 @@ const FILES=[
  ],
  [
   "js/results.js",
-  "BmuhdlTehiijPw/HFUOt4NK0tS198YaqsaMjWFgdhPM="
+  "okpj0kgStQDHPRuaK3gMWrMfwUJXp3h0cjNuCISVVAU="
+ ],
+ [
+  "js/room-transport.js",
+  "er0xEYPIFP0+sEvYB6NdVS8GGimvAvX8lPDjVBYld2U="
+ ],
+ [
+  "js/room-view.js",
+  "4LSV4JYCE2sdp459ufJcQCayX7FJtHC9UoLWu2/uCEo="
  ],
  [
   "js/scoring.js",
@@ -854,7 +878,7 @@ const FILES=[
  ],
  [
   "js/storage.js",
-  "JuXLp2wnHsYbde2UQU0CEASNooFZDq1GDUW2jpsYKR4="
+  "Kl8BvWQ7qaHdKCg5YN6VohOsRIRwZp486C8XlbuqrEk="
  ],
  [
   "js/timer.js",
@@ -865,12 +889,20 @@ const FILES=[
   "ahPEkQRWjHdlYaf6KpwfNqBPDnFVE3aXkqIc7fBpL/c="
  ],
  [
+  "js/vendor/qrcode-LICENSE.txt",
+  "eNg2sDOX7IYw5kKEILJeT2MG/qegJYgsWP044Ag0b08="
+ ],
+ [
+  "js/vendor/qrcode.js",
+  "6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A="
+ ],
+ [
   "js/who.js",
   "7FSG+ev7kJo/pYXFnmqfvxX92G2Y39ZzJqLcznanmWw="
  ],
  [
   "manifest.webmanifest",
-  "wiV6Wzv7kMglzMmAfZWLy3yFW0OFhF9HnkngZDobif8="
+  "1U7cu5F4byrBnGfvGwjsQ+VO7lLwJlo9COZmhA0TId4="
  ]
 ];
 const PREFIX = 'semero-static-',

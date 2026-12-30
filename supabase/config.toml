@@ -1,0 +1,5 @@
+project_id = "semero"
+[functions.semero]
+entrypoint = "./functions/semero/index.js"
+# The handler checks a per-device guest secret instead of a Supabase Auth JWT.
+verify_jwt = false
