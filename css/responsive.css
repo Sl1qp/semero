@@ -1,0 +1,810 @@
+@media (min-width: 761px) and (max-height: 915px) {
+  :root {
+    --w: min(900px, 100% - var(--edge) * 2);
+  }
+  main.home {
+    padding-top: calc(2.6dvh + env(safe-area-inset-top));
+    gap: 16px;
+  }
+  .mast {
+    margin-bottom: 3px;
+  }
+  .mast .logo {
+    width: 48px;
+    height: 48px;
+  }
+  .banner {
+    height: clamp(216px, calc((100dvh - 327px) / 2), 285px);
+  }
+  .heroArt {
+    right: 2%;
+    width: 48%;
+  }
+  .lilac .heroArt {
+    right: 2.2%;
+  }
+  .gameTitle {
+    margin: 13px 0 4px;
+    font-size: 5.1cqw;
+  }
+  .play {
+    height: 48px;
+    margin-top: 19px;
+    font-size: 17px;
+    min-width: 151px;
+  }
+  .ratingPreview {
+    min-height: 100px;
+    padding: 11px 22px;
+  }
+  .ratingTitle img {
+    height: 74px;
+    width: 74px;
+  }
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  .mast .logo {
+    height: 43px;
+    width: 43px;
+  }
+  .mast h1 {
+    font-size: 24px;
+  }
+  .mast .ib {
+    width: 44px;
+    height: 44px;
+  }
+  main.home {
+    gap: 13px;
+    padding-top: 16px;
+  }
+  .gameTitle {
+    font-size: 4.85cqw;
+    margin-top: 10px;
+  }
+  .play {
+    height: 45px;
+    margin-top: 16px;
+  }
+  .banner {
+    height: clamp(205px, calc((100dvh - 287px) / 2), 250px);
+  }
+  .ratingPreview {
+    min-height: 90px;
+    padding: 8px 22px;
+  }
+  nav {
+    bottom: 10px;
+    padding-block: 6px;
+  }
+  main.withNav {
+    padding-bottom: 99px;
+  }
+}
+@media (max-width: 880px) {
+  .ratingPreview {
+    padding: 12px 18px;
+  }
+  .ratingTitle {
+    gap: 8px;
+  }
+  .ratingTitle img {
+    width: 60px;
+    height: 60px;
+  }
+  .leader {
+    gap: 7px;
+    font-size: 15px;
+  }
+  .leader .avatar {
+    width: 43px;
+    height: 43px;
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --edge: 17px;
+  }
+  main.home {
+    gap: 16px;
+    padding-top: calc(23px + env(safe-area-inset-top));
+  }
+  .mast {
+    gap: 10px;
+    margin-bottom: 3px;
+  }
+  .mast .logo {
+    height: 43px;
+    width: 43px;
+  }
+  .mast h1 {
+    font-size: clamp(18px, 3.8vw, 23px);
+  }
+  .mast .ib {
+    width: 44px;
+    height: 44px;
+  }
+  .banner {
+    height: clamp(230px, 29dvh, 268px);
+    border-radius: 27px;
+  }
+  .bannerText {
+    padding: 0 0 0 5%;
+  }
+  .gameTitle {
+    font-size: 5.65cqw;
+    margin-top: 16px;
+  }
+  .subtitle {
+    font-size: 16px;
+    max-width: 36cqw;
+  }
+  .tag {
+    font-size: 13px;
+  }
+  .play {
+    height: 48px;
+    margin-top: 21px;
+    min-width: 136px;
+    padding: 0 18px;
+    font-size: 16px;
+  }
+  .heroArt,
+  .lilac .heroArt {
+    width: 56%;
+    bottom: -1%;
+    right: -5%;
+  }
+  .marks {
+    display: none;
+  }
+  .ratingPreview {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    position: relative;
+    padding: 13px 18px 17px;
+    border-radius: 24px;
+  }
+  .ratingTitle {
+    font-size: 17px;
+    gap: 11px;
+  }
+  .ratingTitle img {
+    width: 44px;
+    height: 44px;
+  }
+  .ratingTitle b {
+    max-width: none;
+  }
+  .goRank {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    width: 32px;
+    height: 32px;
+  }
+  .leaders {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .leader .avatar {
+    width: 42px;
+    height: 42px;
+  }
+  .leader {
+    font-size: 14px;
+  }
+  .leader strong {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  nav {
+    border-radius: 23px;
+    bottom: calc(var(--safe) + 10px);
+    padding: 7px;
+  }
+  nav button {
+    font-size: 12px;
+  }
+  main.withNav {
+    padding-bottom: calc(105px + var(--safe));
+  }
+  .withNav .sticky {
+    bottom: calc(84px + var(--safe));
+  }
+}
+@media (max-width: 540px) {
+  main {
+    gap: 12px;
+    padding-top: calc(15px + env(safe-area-inset-top));
+  }
+  main.home {
+    padding-top: calc(18px + env(safe-area-inset-top));
+    gap: 14px;
+  }
+  .mast {
+    margin-inline: 0;
+  }
+  .mast h1 {
+    font-size: clamp(16px, 4.7vw, 21px);
+    max-width: 66%;
+    line-height: 1.13;
+  }
+  .mast .logo {
+    width: 49px;
+    height: 49px;
+  }
+  .banner {
+    height: clamp(215px, 28dvh, 256px);
+  }
+  .bannerText {
+    padding-left: 5.4%;
+    padding-top: 5.4%;
+    padding-bottom: 5.4%;
+    justify-content: flex-start;
+  }
+  .gameTitle {
+    font-size: 7.45cqw;
+    letter-spacing: -0.036em;
+    margin: 15px 0 6px;
+  }
+  .subtitle {
+    max-width: 43cqw;
+    font-size: clamp(14px, 3.9vw, 17px);
+    line-height: 1.16;
+    font-weight: 600;
+  }
+  .tag {
+    font-size: 12px;
+    gap: 5px;
+    padding: 5px 10px;
+  }
+  .tag svg {
+    width: 15px;
+    height: 15px;
+  }
+  .play {
+    height: 46px;
+    min-width: 120px;
+    padding: 0 16px 0 18px;
+    gap: 10px;
+    margin-top: auto;
+  }
+  .play svg {
+    width: 20px;
+  }
+  .heroArt {
+    width: 73%;
+    right: -22%;
+    bottom: -1.6%;
+    height: 80%;
+  }
+  .lilac .heroArt {
+    width: 65%;
+    height: 73%;
+    right: -12%;
+    bottom: -1%;
+  }
+  .heroArt img {
+    object-fit: fill;
+    object-position: bottom right;
+  }
+  .marks {
+    display: block;
+    width: 40%;
+    left: 55%;
+    height: 100%;
+    top: -31%;
+  }
+  .lime .marks {
+    left: 50%;
+    top: -30%;
+  }
+  .marks path:nth-child(n + 2) {
+    display: none;
+  }
+  .ratingPreview {
+    padding: 12px 14px 16px;
+  }
+  .ratingTitle {
+    font-size: 16px;
+    gap: 9px;
+  }
+  .ratingTitle img {
+    width: 40px;
+    height: 40px;
+  }
+  .goRank {
+    top: 15px;
+    right: 14px;
+  }
+  .leader .avatar {
+    width: 38px;
+    height: 38px;
+  }
+  .leader {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .leader strong {
+    font-size: 12px;
+  }
+  .tile {
+    padding: 12px;
+    border-radius: 20px;
+  }
+  .tile img {
+    height: 83px;
+  }
+  .tile b {
+    font-size: clamp(15px, 4.3vw, 19px);
+    overflow-wrap: anywhere;
+  }
+  .tile small {
+    font-size: 13px;
+  }
+  .modeList {
+    grid-template-columns: 1fr;
+  }
+  .modeList button {
+    padding: 7px 12px;
+    font-size: 16px;
+  }
+  .modeList img {
+    height: 34px;
+    width: 34px;
+  }
+  .person {
+    font-size: 14px;
+  }
+  .person .avatar {
+    width: 16vw;
+    height: 16vw;
+  }
+  .person b {
+    right: 4%;
+  }
+  .chips {
+    gap: 5px;
+  }
+  .chips button {
+    font-size: 14px;
+    padding: 11px 8px;
+  }
+  .how {
+    font-size: 16px;
+    padding: 14px;
+  }
+  .how img {
+    width: 57px;
+    height: 57px;
+  }
+  .editRow {
+    gap: 4px;
+  }
+  .sub {
+    margin-bottom: 1px;
+  }
+  .sub .ib {
+    width: 44px;
+    height: 44px;
+  }
+  .person {
+    gap: 9px;
+  }
+  .pair button {
+    font-size: 14px;
+    padding: 10px 7px;
+  }
+  .podium {
+    margin-top: 40px;
+  }
+  .pod {
+    font-size: 15px;
+  }
+  .rankRow {
+    min-height: 56px;
+  }
+  #background {
+    background: none;
+  }
+}
+@media (max-width: 368px) {
+  :root {
+    --edge: 12px;
+  }
+  .mast h1 {
+    font-size: 16px;
+  }
+  .gameTitle {
+    font-size: 7.15cqw;
+  }
+  .leader .avatar {
+    width: 31px;
+    height: 31px;
+  }
+  .leader {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .leader strong,
+  nav button {
+    font-size: 11px;
+  }
+  .ratingPreview {
+    padding-inline: 10px;
+  }
+  .tileGrid {
+    gap: 9px;
+  }
+  .tile {
+    padding: 10px;
+  }
+  .tile img {
+    height: 68px;
+  }
+  .person {
+    font-size: 12px;
+  }
+  .editRow {
+    padding-inline: 4px;
+  }
+  .editRow button:first-child {
+    font-size: 14px;
+  }
+  .editRow strong {
+    min-width: 33px;
+  }
+  .heroArt {
+    height: 74%;
+  }
+  .lilac .heroArt {
+    height: 69%;
+  }
+}
+@media (max-height: 740px) and (max-width: 540px) {
+  main.home {
+    gap: 11px;
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+  .banner {
+    height: 205px;
+  }
+  .bannerText {
+    padding-block: 15px;
+  }
+  .gameTitle {
+    margin-top: 10px;
+  }
+  .ratingPreview {
+    padding-block: 9px 13px;
+    gap: 8px;
+  }
+  nav {
+    padding-block: 4px;
+    bottom: calc(6px + var(--safe));
+  }
+  .task img {
+    height: 18dvh;
+  }
+  .task {
+    padding: 13px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  #secret .task img {
+    display: none;
+  }
+  #secret .task h2 {
+    font-size: 18px;
+  }
+  #secret .how {
+    font-size: 15px;
+  }
+  .heroArt img {
+    object-fit: contain;
+  }
+}
+/* Space for the silhouettes at each breakpoint */
+.mast h1 {
+  font-weight: 750;
+  letter-spacing: -0.032em;
+  word-spacing: 0.055em;
+}
+.gameTitle {
+  letter-spacing: -0.036em;
+  word-spacing: 0.03em;
+}
+.banner:after,
+.task:after {
+  opacity: 0.066;
+}
+.ratingTitle {
+  font-weight: 700;
+  letter-spacing: -0.023em;
+}
+.ratingTitle b {
+  font-weight: inherit;
+}
+#loading {
+  bottom: auto;
+  top: calc(6px + env(safe-area-inset-top));
+  padding: 7px 13px;
+  line-height: 1.2;
+  background: #303035f2;
+}
+@media (min-width: 761px) {
+  main.home {
+    padding-bottom: calc(105px + var(--safe));
+  }
+  .lilac .marks {
+    left: 37%;
+  }
+  .lilac .heroArt {
+    right: 1.5%;
+  }
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  main.home {
+    padding-bottom: calc(93px + var(--safe));
+  }
+}
+@media (min-width: 541px) and (max-width: 760px) {
+  .gameTitle {
+    font-size: 5.22cqw;
+  }
+  .heroArt,
+  .lilac .heroArt {
+    width: 53%;
+    right: -3%;
+    height: 88%;
+  }
+  .subtitle {
+    max-width: 41cqw;
+  }
+}
+@media (max-width: 540px) {
+  main.home {
+    gap: 15px;
+  }
+  .mast h1 {
+    font-size: clamp(16px, 4.7vw, 21px);
+  }
+  .banner {
+    height: clamp(224px, 29dvh, 272px);
+  }
+  .bannerText {
+    padding: 18px 0 18px 5.4%;
+  }
+  .heroArt {
+    width: 70%;
+    height: 71%;
+    right: -20%;
+    bottom: -1.6%;
+  }
+  .lilac .heroArt {
+    height: 62%;
+    width: 60%;
+    right: -6%;
+    bottom: -1%;
+  }
+  .gameTitle {
+    font-size: min(7.45cqw, 30px);
+    margin-top: 12px;
+  }
+  .subtitle {
+    max-width: 40cqw;
+  }
+  .marks,
+  .lime .marks {
+    width: 124px;
+    height: 115px;
+    left: auto;
+    top: 5px;
+    right: 0;
+    overflow: visible;
+  }
+  .marks path:first-child {
+    transform-origin: 0 0;
+    transform: translate(10px, 4px) scale(1.5);
+  }
+  .marks path:last-child {
+    display: block;
+    transform: translate(106px, -103px) scale(0.93);
+  }
+}
+@media (max-width: 540px) and (min-height: 780px) {
+  .heroArt {
+    height: 72%;
+    right: -19%;
+  }
+  .lilac .heroArt {
+    height: 62%;
+    right: -8%;
+    width: 62%;
+  }
+}
+@media (max-width: 540px) and (max-height: 740px) {
+  .banner {
+    height: 208px;
+  }
+  .gameTitle {
+    font-size: min(7.5cqw, 26px);
+    margin-top: 8px;
+  }
+  .bannerText {
+    padding-block: 14px;
+  }
+  .heroArt {
+    height: 69%;
+    width: min(70%, 245px);
+    right: -18%;
+  }
+  .lilac .heroArt {
+    height: 60%;
+  }
+  main.home {
+    gap: 11px;
+  }
+}
+@media (min-width: 455px) and (max-width: 540px) {
+  .heroArt {
+    width: 61%;
+    right: -12%;
+  }
+  .lilac .heroArt {
+    width: 54%;
+    right: -4%;
+  }
+  .subtitle {
+    max-width: 39cqw;
+  }
+  .gameTitle {
+    font-size: 6.25cqw;
+  }
+}
+@media (min-width: 541px) and (max-width: 650px) {
+  .gameTitle {
+    font-size: 5.1cqw;
+  }
+  .heroArt,
+  .lilac .heroArt {
+    width: 51%;
+    right: -3%;
+    height: 85%;
+  }
+}
+@media (min-width: 761px) and (max-height: 730px) {
+  .home .banner {
+    height: clamp(186px, calc((100dvh - 287px) / 2), 205px);
+  }
+  .gameTitle {
+    font-size: 4.7cqw;
+  }
+  .mast h1 {
+    font-size: 23px;
+  }
+  .play {
+    height: 44px;
+    margin-top: 13px;
+  }
+}
+body:not([data-page='home']) #loading {
+  display: none;
+}
+#loading {
+  top: auto;
+  bottom: var(--safe);
+  border: 0;
+  box-shadow: none;
+  background: var(--bg);
+  color: #e0e0e4;
+  font-size: 12px;
+  line-height: 1.2;
+  padding: 4px 3px;
+  text-align: center;
+  max-width: 100%;
+  width: 100%;
+  border-radius: 0;
+}
+body:has(#loading:not(:empty))[data-page='home'] nav {
+  bottom: calc(23px + var(--safe));
+}
+@media (max-width: 355px) {
+  #loading {
+    font-size: 10px;
+  }
+}
+@media (max-width: 540px) and (min-height: 780px) {
+  .heroArt {
+    max-width: 286px;
+  }
+  .lilac .heroArt {
+    max-width: 268px;
+  }
+}
+@media (max-width: 420px) and (max-height: 735px) {
+  .heroArt {
+    bottom: -2%;
+  }
+}
+@media (max-width: 370px) {
+  .person b {
+    right: 1%;
+  }
+  .modeList button {
+    font-size: 14px;
+  }
+  .rankRow {
+    gap: 7px;
+  }
+}
+@media (max-width: 540px) and (max-height: 715px) and (min-height: 630px) {
+  main.home {
+    gap: 9px;
+    padding-bottom: calc(87px + var(--safe));
+  }
+  .mast .logo {
+    width: 44px;
+    height: 44px;
+  }
+  .banner {
+    height: clamp(178px, calc((100dvh - 284px) / 2), 205px);
+  }
+  .ratingPreview {
+    padding-block: 7px 10px;
+    gap: 6px;
+  }
+  .ratingTitle img {
+    height: 34px;
+    width: 34px;
+  }
+  .goRank {
+    top: 9px;
+  }
+  .bannerText {
+    padding-block: 12px;
+  }
+  .gameTitle {
+    font-size: min(7.4cqw, 24px);
+    margin-top: 7px;
+  }
+  .subtitle {
+    font-size: 14px;
+  }
+  .play {
+    height: 44px;
+    min-width: 110px;
+  }
+  .heroArt {
+    right: -16%;
+    width: 65%;
+  }
+  .lilac .heroArt {
+    right: -6%;
+    width: 58%;
+  }
+}
+@media (min-width: 541px) and (max-height: 700px) {
+  .heroArt,
+  .lilac .heroArt {
+    width: 47%;
+    right: 1.75%;
+  }
+}
+@media (max-width: 540px) {
+  .lilac .marks path:last-child {
+    transform: translate(159px, -75px) scale(0.96);
+  }
+}
+@media (min-width: 761px) and (min-height: 916px) and (max-height: 985px) {
+  main.home {
+    padding-top: 28px;
+    gap: 18px;
+  }
+  .banner {
+    height: clamp(264px, calc((100dvh - 368px) / 2), 295px);
+  }
+}
