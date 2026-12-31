@@ -1,4 +1,4 @@
-const VERSION='e2305ded25af9e77';
+const VERSION='0dc319e0da06f626';
 const FILES=[
  [
   "assets/avatars/0.webp",
@@ -929,6 +929,7 @@ const FILES=[
   "1U7cu5F4byrBnGfvGwjsQ+VO7lLwJlo9COZmhA0TId4="
  ]
 ];
+const SHELL="<!doctype html>\n<html lang=\"ru\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\" />\n    <meta name=\"theme-color\" content=\"#121214\" />\n    <meta name=\"mobile-web-app-capable\" content=\"yes\" />\n    <meta name=\"apple-mobile-web-app-capable\" content=\"yes\" />\n    <meta name=\"apple-mobile-web-app-status-bar-style\" content=\"black-translucent\" />\n    <meta name=\"apple-mobile-web-app-title\" content=\"Игрулики\" />\n    <title>Игрулики</title>\n    <link rel=\"manifest\" href=\"./manifest.webmanifest\" />\n    <link rel=\"apple-touch-icon\" href=\"./assets/icons/icon-180.png\" />\n    <link rel=\"icon\" href=\"./assets/icons/icon-192.png\" />\n    <link\n      rel=\"preload\"\n      href=\"./assets/fonts/unbounded-cyrillic.woff2\"\n      as=\"font\"\n      type=\"font/woff2\"\n      crossorigin\n    />\n    <link rel=\"stylesheet\" href=\"./css/style.css\" />\n    <link rel=\"stylesheet\" href=\"./css/animations.css\" />\n    <link rel=\"stylesheet\" href=\"./css/responsive.css\" />\n    <link rel=\"stylesheet\" href=\"./css/online.css\" />\n    <link rel=\"stylesheet\" href=\"./css/jury.css\" />\n  </head>\n  <body>\n    <div id=\"background\" aria-hidden=\"true\"></div>\n    <main id=\"app\"></main>\n    <nav id=\"nav\" aria-label=\"Навигация\"></nav>\n    <div id=\"dialog\"></div>\n    <div id=\"toast\" role=\"status\"></div>\n    <div id=\"saveWarning\" role=\"alert\"></div>\n    <div id=\"loading\" role=\"status\"></div>\n    <input type=\"file\" id=\"file\" accept=\".json,application/json\" hidden />\n    <script type=\"module\" src=\"./js/app.js\"></script>\n  </body>\n</html>\n";
 const PREFIX = 'semero-static-',
   CACHE = PREFIX + VERSION;
 const root = self.registration.scope;
@@ -987,7 +988,9 @@ async function check() {
       await progress();
       await batches(missing, async ([file, hash]) => {
         const req = new Request(url(file), { cache: 'reload', credentials: 'same-origin' });
-        const response = await fetch(req);
+        const response = file === 'index.html'
+          ? new Response(SHELL, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+          : await fetch(req);
         if (!(await valid(response.clone(), hash))) throw Error(file);
         await cache.put(url(file), response);
         count++;

@@ -14,7 +14,10 @@ const files = JSON.stringify(
   null,
   1
 );
-const worker = readFileSync('tools/worker.txt', 'utf8');
+// The hosting provider may inject markup after a build. Bundle the exact
+// offline document alongside the manifest so both refer to the same bytes.
+const shell = JSON.stringify(readFileSync('index.html', 'utf8'));
+const worker = `const SHELL=${shell};\n` + readFileSync('tools/worker.txt', 'utf8');
 const version = hash(files + worker)
   .digest('hex')
   .slice(0, 16);

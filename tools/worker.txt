@@ -56,7 +56,9 @@ async function check() {
       await progress();
       await batches(missing, async ([file, hash]) => {
         const req = new Request(url(file), { cache: 'reload', credentials: 'same-origin' });
-        const response = await fetch(req);
+        const response = file === 'index.html'
+          ? new Response(SHELL, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+          : await fetch(req);
         if (!(await valid(response.clone(), hash))) throw Error(file);
         await cache.put(url(file), response);
         count++;

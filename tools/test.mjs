@@ -32,6 +32,7 @@ assert.equal(methods([4])[0].id, 'h2-11');
 assert.equal(methods([5])[0].id, 'h2-12');
 assert.equal(methods([1]).length, 10);
 const sw = readFileSync('sw.js', 'utf8');
+assert.equal(JSON.parse(sw.match(/^const SHELL=(.+);$/m)[1]), readFileSync('index.html', 'utf8'));
 const files = new Map(JSON.parse(sw.match(/const FILES=([\s\S]*?);/)[1]));
 for (const [path, hash] of files) {
   assert.equal(
