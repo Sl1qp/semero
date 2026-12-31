@@ -108,11 +108,11 @@ function front(u) {
           .join('') +
         '</div>') +
     '<h2>' +
-    (tv ? 'Большой экран' : 'Собери семерых') +
+    (tv ? 'Большой экран' : 'Собери компанию') +
     '</h2><p>' +
     (tv
       ? 'Вопросы, рисунки и счёт для всей компании. Секреты останутся на телефонах.'
-      : 'Создай комнату и покажи друзьям QR-код. Каждый играет со своего телефона.') +
+      : 'От 2 до 7 игроков. Пригласи друзей по QR-коду или ссылке. Каждый играет со своего телефона.') +
     '</p>' +
     (tv ? '' : P('create', 'Создать комнату ' + icon('plus'))) +
     '</section>' +
@@ -133,13 +133,15 @@ function choose(r) {
     intro(
       r ? 'Комната ' + r.code : 'Кто ты?',
       r
-        ? 'Выбери свой аватар. Занятые места затемнены.'
+        ? r.roster
+          ? 'Раунд уже идёт. Новые места откроются после раунда. Пока можно смотреть игру.'
+          : 'Выбери свой аватар. Занятые места затемнены.'
         : 'Ты будешь управлять игрой. В комнате можно передать эту роль другу.'
     ) +
     grid(
       'net:seat',
       [],
-      ids.filter((i) => r?.seats[i])
+      ids.filter((i) => r?.seats[i] || (r?.roster && !r.roster.includes(i)))
     ) +
     (r ? G('watch', icon('eye') + 'Большой экран') : '')
   );
@@ -213,16 +215,17 @@ function lobby(r, u) {
   const n = r.seats.filter(Boolean).length,
     host = r.host === r.me;
   const total = '<div class="netRow"><h3>В комнате</h3><b>' + n + ' из 7</b></div>';
-  const start =
-    host && n === 7
-      ? '<h3>Во что играем?</h3><div class="netGames">' + gameButton('c') + gameButton('w') + '</div>'
-      : '';
-  const status =
-    !u.tv && (!host || n < 7)
-      ? '<p class="center">' +
-        (host ? 'Начнём, когда соберутся все семеро.' : 'Игру запускает ' + name(r.host) + '.') +
-        '</p>'
-      : '';
+  let start = '';
+  if (host) {
+    if (n === ids.length || (n >= 2 && u.panel === 'games')) {
+      start = '<h3>Во что играем?</h3><div class="netGames">' + gameButton('c') + gameButton('w') + '</div>';
+    } else {
+      start = P('games', icon('play') + 'Начать сейчас', n < 2) +
+        '<p class="center">' + (n < 2 ? 'Пригласи ещё хотя бы одного игрока.' : 'Можно играть неполным составом.') + '</p>';
+    }
+  } else if (!u.tv) {
+    start = '<p class="center">Игру запускает ' + name(r.host) + '.</p>';
+  }
   return (
     start +
     ticket(r, u.tv) +
@@ -255,7 +258,8 @@ function selection(r, u) {
     counts = r.left[w ? 1 : 0],
     labels = w ? categories : rounds.slice(0, 5);
   const n = o.cats.reduce((a, i) => a + counts[i], 0);
-  const size = Math.min(n, w ? o.count || n : 7 * o.circles);
+  const seats = r.seats.filter(Boolean).length;
+  const size = Math.min(n, w ? o.count || n : seats * o.circles);
   const option = (k, label, options) => field(label, chips('net:set:' + k, options, o[k]));
   const nums = (arr) => arr.map((n) => [n, n]);
   const points = nums([0, 1, 2, 3, 5]);
@@ -336,7 +340,7 @@ function selection(r, u) {
         size +
         ' ' +
         (w ? plural(size, 'вопрос', 'вопроса', 'вопросов') : plural(size, 'ход', 'хода', 'ходов')),
-      !n
+      !n || seats < 2
     ) +
     '</div>'
   );
@@ -376,7 +380,7 @@ function nextButton(r) {
     : '<p class="center">Дальше игру ведёт ' + name(r.host) + '</p>';
 }
 function ballot(r, u) {
-  const g = r.game;
+  const g = r.game, roster = r.roster ?? ids;
   let html = task(card(g.card), categories[card(g.card).cat]);
   if (g.phase === 'result') {
     html +=
@@ -386,7 +390,7 @@ function ballot(r, u) {
     if (!g.fast && !g.skip)
       html +=
         '<section class="tally">' +
-        [...ids]
+        [...roster]
           .sort((a, b) => g.tally[b] - g.tally[a])
           .filter((i) => g.tally[i])
           .map(
@@ -396,7 +400,7 @@ function ballot(r, u) {
               '<b>' +
               name(i) +
               '</b><span><i style="width:' +
-              (g.tally[i] / 7) * 100 +
+              (g.tally[i] / roster.length) * 100 +
               '%"></i></span>' +
               g.tally[i] +
               '</div>'
@@ -413,7 +417,7 @@ function ballot(r, u) {
       '<h2 class="center" id="pointTime"></h2>' +
       (r.me === r.host
         ? '<div id="pointPick" hidden><p class="center">Отметь всех лидеров при ничьей</p>' +
-          grid('net:lead', u.leaders) +
+          grid('net:lead', u.leaders, [], 0, roster) +
           P('point', u.leaders.length ? 'Подтвердить' : 'Никто не выбран') +
           '</div>'
         : '')
@@ -426,7 +430,7 @@ function ballot(r, u) {
       '</h3><small>' +
       (g.fast ? 'Прогноз' : f ? '1 из 2' : '2 из 2') +
       '</small></div>' +
-      grid('net:pick', u.pick >= 0 ? [u.pick] : []) +
+      grid('net:pick', u.pick >= 0 ? [u.pick] : [], [], 0, roster) +
       B('pick:-1', f ? 'Без прогноза' : 'Воздержаться', 'ghost ' + (u.pick === -1 ? 'selectedSkip' : '')) +
       P(
         'submit',
@@ -442,8 +446,8 @@ function ballot(r, u) {
     (g.fast ? 'Прогнозы' : 'Проголосовали') +
     ' · ' +
     g.count +
-    ' из 7</b><div>' +
-    ids.map((i) => '<i class="' + (i < g.count ? 'on' : '') + '"></i>').join('') +
+    ' из ' + roster.length + '</b><div>' +
+    roster.map((_, i) => '<i class="' + (i < g.count ? 'on' : '') + '"></i>').join('') +
     '</div></div>'
   );
 }
@@ -507,7 +511,7 @@ function croc(r, u) {
       buzz +
       (actor
         ? '<h2>Кто угадал?</h2>' +
-          grid('net:guesser', u.guesser >= 0 ? [u.guesser] : [], [g.actor]) +
+          grid('net:guesser', u.guesser >= 0 ? [u.guesser] : [], [g.actor], 0, r.roster ?? ids) +
           P('award', 'Подтвердить', u.guesser === undefined) +
           G('nobody', 'Никто не угадал')
         : intro('Подводим итоги', 'Объясняющий подтверждает ответ'))
@@ -545,7 +549,7 @@ export function posterLog(r) {
   const events = r.history.map((e) => ({ ...e, g: e.type, selected: e.leaders })).reverse();
   // Use the authoritative totals even if the room exceeded its 250-event history.
   const carry = r.score.map((n, i) => n - events.reduce((sum, e) => sum + e.delta[i], 0));
-  const log = { events: [{ delta: carry }, ...events] };
+  const log = { events: [{ delta: carry }, ...events], participants: r.participants ?? ids };
   log.finished = { date: r.finishedAt || r.now, awards: awardsFor(log) };
   return log;
 }
@@ -571,7 +575,7 @@ function awards(r) {
   );
 }
 function ranking(r, u) {
-  const order = [...ids].sort((a, b) => r.score[b] - r.score[a]);
+  const order = [...(r.participants ?? ids)].sort((a, b) => r.score[b] - r.score[a]);
   const winners = order.filter((i) => r.score[i] === r.score[order[0]]);
   const manage = !r.final && r.me === r.host && (!r.game || r.game.phase === 'result');
   const stats =
@@ -584,7 +588,7 @@ function ranking(r, u) {
         img('games/cup') +
         caption('Итоги вечера') +
         '<h2>' +
-        (winners.length === 7 ? 'Ничья!' : names(winners)) +
+        (order.length > 1 && winners.length === order.length ? 'Ничья!' : names(winners)) +
         '</h2><b>' +
         scoreText(r.score[winners[0]]) +
         '</b></div>'

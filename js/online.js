@@ -204,6 +204,10 @@ function accept({ data: r, lag, offset }, force = false) {
   }
   room = r;
   const g = r.game;
+  if (!g && ['games', 'options'].includes(u.panel) && r.seats.filter(Boolean).length < 2) {
+    u.panel = '';
+    toast('Для старта нужны хотя бы два игрока');
+  }
   if (r.final && r.me >= 0 && !u.poster) {
     const state = u;
     makePoster(posterLog(r))
@@ -259,7 +263,7 @@ function accept({ data: r, lag, offset }, force = false) {
         return;
       }
     }
-    if (!g && u.panel === 'options') return;
+    if (!g && u.panel === 'options' && String(r.seats) === String(prev.seats)) return;
   }
   redraw(!change);
 }
@@ -407,6 +411,7 @@ export function onlineAction(full) {
     case 'return':
       u.panel = '';
       return redraw();
+    case 'games':
     case 'menu':
     case 'ranking':
     case 'qr':
