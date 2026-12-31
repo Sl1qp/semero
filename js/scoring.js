@@ -31,8 +31,9 @@ export function scores(filter = 'all', log = D) {
     if (e.delta.some(Boolean)) before = [...sum];
     sum = sum.map((v, i) => v + e.delta[i]);
   }
-  const position = (arr, i) => 1 + arr.filter((n) => n > arr[i]).length;
-  return ids
+  const roster = log.participants ?? ids;
+  const position = (arr, i) => 1 + roster.filter((j) => arr[j] > arr[i]).length;
+  return roster
     .map((i) => ({
       i,
       n: sum[i],

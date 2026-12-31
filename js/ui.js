@@ -1,4 +1,4 @@
-import { players } from './players.js';
+import { players, ids } from './players.js';
 import { D } from './storage.js';
 const paths = {
   settings:
@@ -52,10 +52,11 @@ export const signed = (v) => (v > 0 ? '+' + v : String(v).replace('-', '−'));
 export const plural = (n, one, few, many) =>
   n % 100 >= 11 && n % 100 <= 14 ? many : n % 10 === 1 ? one : n % 10 >= 2 && n % 10 <= 4 ? few : many;
 export const scoreText = (n) => n + ' ' + plural(Math.abs(n), 'очко', 'очка', 'очков');
-export function grid(action, selected = [], disabled = [], plus = 0) {
+export function grid(action, selected = [], disabled = [], plus = 0, roster = ids) {
   return (
     '<div class="people">' +
     players
+      .filter(({ id }) => roster.includes(id))
       .map(({ id, name }) => {
         const yes = selected.includes(id);
         return btn(

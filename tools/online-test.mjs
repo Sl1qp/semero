@@ -156,3 +156,61 @@ if (!live) {
   );
   console.log('PASS: deadlines, ink limits, distinct cards, hidden cards for host, abstentions');
 }
+
+// Non-contiguous seats must retain their original player IDs in both games.
+if (!live) {
+  for (let n = 2; n <= 6; n++) {
+    const seats = [6, 2, 4, 0, 5, 1].slice(0, n);
+    const s = create('p6', 6);
+    const play = (i, action, params = {}) =>
+      move(s, 'p' + i, { step: s.step, action, ...params }, 10);
+    assert.throws(() => play(6, 'start', w), Rule);
+    for (const seat of seats.slice(1)) play(seat, 'join', { seat });
+    assert.throws(() => play(2, 'start', w), Rule);
+    assert.throws(() => play(6, 'adjust', { seat: 3, delta: 1 }), Rule);
+    for (const fast of [false, true]) {
+      play(6, 'start', { ...w, fast });
+      const screen = view({ state: s, seen: {} }, 'tv', true);
+      assert.deepEqual(screen.roster, [...seats].sort());
+      assert.deepEqual(screen.participants, screen.roster);
+      assert.throws(() => play(3, 'join', { seat: 3 }), Rule);
+      assert.throws(() => play(6, 'vote', { forecast: 3, vote: 2 }), Rule);
+      for (const seat of seats) {
+        assert.equal(s.game.phase, 'vote');
+        play(seat, 'vote', { forecast: 2, vote: 2 });
+      }
+      if (fast) {
+        assert.equal(s.game.phase, 'point');
+        s.game.showAt = 0;
+        assert.throws(() => play(6, 'point', { leaders: [3] }), Rule);
+        play(6, 'point', { leaders: [2] });
+      }
+      assert.equal(s.game.phase, 'result');
+      assert.deepEqual(s.game.delta, ids.map((i) => seats.includes(i) ? w.predict : 0));
+      play(6, 'next');
+    }
+    play(6, 'start', {
+      type: 'c', cats: [0, 1], modes: [7], explain: 2, guess: 1, bonus: 1,
+      time: 30, changes: 1, circles: 2, shuffle: n % 2 === 0,
+    });
+    assert.equal(s.game.limit, 2 * n);
+    for (let circle = 0; circle < 2; circle++) {
+      const turns = [];
+      for (let j = 0; j < n; j++) {
+        const actor = s.game.actor;
+        turns.push(actor);
+        play(actor, 'go');
+        play(actor, 'stop');
+        assert.throws(() => play(actor, 'award', { seat: 3 }), Rule);
+        play(actor, 'award', { seat: seats.find((i) => actor !== i) });
+        play(6, 'next');
+      }
+      assert.deepEqual(turns.sort(), [...seats].sort());
+    }
+    assert.equal(s.game, null);
+    play(3, 'join', { seat: 3 });
+    play(6, 'start', w);
+    assert.equal(s.game.roster.length, n + 1);
+  }
+  console.log('PASS: 2–6 players, sparse seats, both ballots, two circles, late join, host-only start');
+}

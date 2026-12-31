@@ -1,4 +1,4 @@
-const VERSION='e911700a2a92978d';
+const VERSION='f7ffdc7feea39e0e';
 const FILES=[
  [
   "assets/avatars/0.webp",
@@ -854,7 +854,7 @@ const FILES=[
  ],
  [
   "js/online.js",
-  "RBZTOXSoO4i4HF4AKpU7jOuRQSSjm2ZHkxNulxjxodA="
+  "BRZzQTbzf0noxn0oSwCe1NCVVFxjAae9CBXfvNqh09I="
  ],
  [
   "js/players.js",
@@ -862,7 +862,7 @@ const FILES=[
  ],
  [
   "js/results.js",
-  "okpj0kgStQDHPRuaK3gMWrMfwUJXp3h0cjNuCISVVAU="
+  "mrrVaBL8tK2Svj4oe/oAi+ZHGO3xfwvnW9Rh407nJRQ="
  ],
  [
   "js/room-transport.js",
@@ -870,11 +870,11 @@ const FILES=[
  ],
  [
   "js/room-view.js",
-  "4LSV4JYCE2sdp459ufJcQCayX7FJtHC9UoLWu2/uCEo="
+  "Z4nGbPEyX7/GVVWaNjnjVia94db1Bj/OtzwqeQbsuaE="
  ],
  [
   "js/scoring.js",
-  "tJiu8SOSnJYKut4jmC6tdsoFSoR5cUHy/usyCcjmweI="
+  "OzB2QLj84uY7HcQirVSKpwt3Mp4dWB3hTlCqXWKuJ7Q="
  ],
  [
   "js/storage.js",
@@ -886,7 +886,7 @@ const FILES=[
  ],
  [
   "js/ui.js",
-  "ahPEkQRWjHdlYaf6KpwfNqBPDnFVE3aXkqIc7fBpL/c="
+  "yAMLWrhnjfGfgKzTirvX9aEXFk67leP9pAS/GKpaUCI="
  ],
  [
   "js/vendor/qrcode-LICENSE.txt",

@@ -4,6 +4,10 @@ import { methods } from '../../../data/crocodile-how.js';
 import { questions } from '../../../data/who-questions.js';
 
 const ids = [0, 1, 2, 3, 4, 5, 6];
+const occupied = (s) => ids.filter((i) => s.seats[i]);
+// Existing seven-player rounds predate the roster field.
+const roster = (g) => g.roster ?? ids;
+const standings = (s) => ids.filter((i) => s.seats[i] || s.played?.includes(i) || s.score[i]);
 const zeros = () => ids.map(() => 0);
 const valid = (n) => ids.includes(n);
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -55,7 +59,7 @@ function next(s, opts) {
     g.tally = zeros();
     g.forecasts = {};
   } else {
-    g.actor = g.order[(g.turn - 1) % 7];
+    g.actor = g.order[(g.turn - 1) % g.order.length];
     g.elapsed = 0;
     g.started = null;
     g.buzz = [];
@@ -69,6 +73,8 @@ function next(s, opts) {
 function start(s, b) {
   const w = choice(b.type, ['w', 'c']) === 'w';
   const o = { type: b.type, cats: list(b.cats, w ? 6 : 4), random: w ? !!b.random : true, turn: 0 };
+  o.roster = occupied(s);
+  check(o.roster.length >= 2, 'Нужны хотя бы два игрока');
   const count = available(s, o).length;
   check(count, 'В этих категориях нет новых карточек');
   if (w) {
@@ -85,14 +91,15 @@ function start(s, b) {
     o.explain = points(b.explain);
     o.guess = points(b.guess);
     o.show = !!b.show;
-    o.order = [...ids];
+    o.order = [...o.roster];
     if (b.shuffle)
-      for (let i = 6; i > 0; i--) {
+      for (let i = o.order.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [o.order[i], o.order[j]] = [o.order[j], o.order[i]];
       }
-    o.limit = Math.min(count, 7 * choice(b.circles, [1, 2, 3]));
+    o.limit = Math.min(count, o.order.length * choice(b.circles, [1, 2, 3]));
   }
+  s.played = standings(s);
   s.options = o;
   next(s, o);
 }
@@ -107,12 +114,12 @@ function result(s, now, skip = false) {
   g.skip = skip;
   if (g.type === 'w') {
     const high = Math.max(...g.tally);
-    if (!g.fast) g.leaders = ids.filter((i) => high > 0 && g.tally[i] === high);
+    if (!g.fast) g.leaders = roster(g).filter((i) => high > 0 && g.tally[i] === high);
     if (skip) {
       g.leaders = [];
       g.tally = zeros();
     }
-    g.correct = ids.filter((i) => g.leaders.includes(g.forecasts[i]));
+    g.correct = roster(g).filter((i) => g.leaders.includes(g.forecasts[i]));
     for (const i of g.correct) g.delta[i] = g.predict;
     delete g.forecasts;
   }
@@ -162,6 +169,7 @@ export function move(s, device, b, now = Date.now()) {
     check(valid(b.seat) && !s.final);
     if (i === b.seat) return;
     check(i < 0, 'Ты уже в комнате');
+    check(!g || roster(g).includes(b.seat), 'Занять новое место можно после раунда');
     check(!s.seats[b.seat], 'Место уже занято');
     s.seats[b.seat] = device;
     (s.joined ??= {})[b.seat] = now;
@@ -190,7 +198,6 @@ export function move(s, device, b, now = Date.now()) {
     case 'start':
       control();
       check(!g);
-      check(s.seats.every(Boolean), 'Нужно семь игроков');
       start(s, b);
       break;
     case 'resetDeck':
@@ -242,7 +249,7 @@ export function move(s, device, b, now = Date.now()) {
     case 'award':
       actor();
       phase('confirm');
-      check(b.seat === null || (valid(b.seat) && b.seat !== i));
+      check(b.seat === null || (roster(g).includes(b.seat) && b.seat !== i));
       g.guesser = b.seat;
       if (g.guesser !== null) {
         g.delta[i] = g.explain + (g.elapsed <= 20000 ? g.bonus : 0);
@@ -253,13 +260,13 @@ export function move(s, device, b, now = Date.now()) {
     case 'vote':
       phase('vote');
       check(!(i in g.forecasts), 'Голос уже принят');
-      check(valid(b.forecast) || b.forecast === null);
+      check(roster(g).includes(b.forecast) || b.forecast === null);
       g.forecasts[i] = b.forecast;
       if (!g.fast) {
-        check(valid(b.vote) || b.vote === null);
+        check(roster(g).includes(b.vote) || b.vote === null);
         if (b.vote !== null) g.tally[b.vote]++;
       }
-      if (Object.keys(g.forecasts).length !== 7) return;
+      if (Object.keys(g.forecasts).length !== roster(g).length) return;
       if (g.fast) {
         g.phase = 'point';
         g.showAt = now + 4000;
@@ -269,7 +276,9 @@ export function move(s, device, b, now = Date.now()) {
       control();
       phase('point');
       check(now >= g.showAt, 'Дождись отсчёта');
-      g.leaders = list(b.leaders);
+      const leaders = list(b.leaders);
+      check(leaders.every((seat) => roster(g).includes(seat)));
+      g.leaders = leaders;
       result(s, now);
       break;
     case 'skip':
@@ -291,7 +300,7 @@ export function move(s, device, b, now = Date.now()) {
     case 'adjust':
       control();
       check(!g || g.phase === 'result');
-      check(valid(b.seat) && [-5, -2, -1, 1, 2, 5].includes(b.delta));
+      check(standings(s).includes(b.seat) && [-5, -2, -1, 1, 2, 5].includes(b.delta));
       log(s, { at: now, type: 'manual', delta: ids.map((n) => (n === b.seat ? b.delta : 0)) });
       break;
     case 'finish':
@@ -318,6 +327,7 @@ export function view(row, device, tv = false, now = Date.now()) {
     me,
     host: s.host,
     seats: s.seats.map(Boolean),
+    roster: s.game ? roster(s.game) : null,
     step: s.step,
     final: s.final,
   };
@@ -328,6 +338,7 @@ export function view(row, device, tv = false, now = Date.now()) {
       !!s.seats[i] && (me === i || now - Math.max(Date.parse(seen[i]) || 0, s.joined?.[i] || 0) < 35000)
   );
   out.score = s.score;
+  out.participants = standings(s);
   out.history = s.history;
   out.finishedAt = s.finishedAt;
   const g = s.game;

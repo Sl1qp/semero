@@ -101,7 +101,9 @@ export async function makePoster(log) {
   const canvas = document.createElement('canvas'),
     ctx = canvas.getContext('2d');
   canvas.width = 1080;
-  canvas.height = 1550;
+  const rows = scores('all', log);
+  const height = 1550 - (ids.length - rows.length) * 125;
+  canvas.height = height;
   const { date: when, awards } = log.finished;
   const white = '#faf9f6',
     gold = '#ffd864',
@@ -123,12 +125,12 @@ export async function makePoster(log) {
     ctx.textAlign = align;
     ctx.fillText(t, x, y, max);
   }
-  box(0, 0, 1080, 1550, 0, bg);
+  box(0, 0, 1080, height, 0, bg);
   box(36, 36, 1008, 350, 55, lime);
   text('ИГРУЛИКИ', 82, 203, 86, bg, 'Unbounded', 628);
   text(date(when), 82, 288, 35, bg);
   ctx.drawImage(cup, 740, 65, 283, 286);
-  scores('all', log).forEach(({ i, n, place }, j) => {
+  rows.forEach(({ i, n, place }, j) => {
     const y = 415 + j * 125,
       p = players[i];
     box(36, y, 1008, 113, 36, place === 1 ? gold : '#252529');
@@ -150,11 +152,11 @@ export async function makePoster(log) {
       );
     text(n, 990, y + 75, 48, c, 'Unbounded', 189, 'right');
   });
-  text('ИТОГИ ВЕЧЕРА', 63, 1400, 43, gold, 'Unbounded');
-  text('Сыграно карточек · ' + logEvents(null, log).length, 63, 1467, 37);
+  text('ИТОГИ ВЕЧЕРА', 63, height - 150, 43, gold, 'Unbounded');
+  text('Сыграно карточек · ' + logEvents(null, log).length, 63, height - 83, 37);
   for (let i = 0; i < 18; i++) {
     ctx.save();
-    ctx.translate(715 + ((i * 79) % 291), 1330 + ((i * 47) % 155));
+    ctx.translate(715 + ((i * 79) % 291), height - 220 + ((i * 47) % 155));
     ctx.rotate(i);
     box(0, 0, 12, 30, 4, players[i % 7].color);
     ctx.restore();
