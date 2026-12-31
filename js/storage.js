@@ -1,3 +1,5 @@
+import { juryCards, charges, clues, twists } from '../data/jury.js';
+import { juryTimes, jurors } from './jury-rules.js';
 import { players, ids, uid, zero } from './players.js';
 import { what } from '../data/crocodile-what.js';
 import { how } from '../data/crocodile-how.js';
@@ -31,6 +33,7 @@ export const fresh = () => ({
   events: [],
   c: null,
   w: null,
+  j: null,
   current: null,
   draft: null,
   finished: null,
@@ -56,23 +59,23 @@ export function validate(data) {
   safe(data);
   check(data.version === 1 && int(data.created) && Array.isArray(data.archive) && Array.isArray(data.used));
   data.players = players;
-  check(data.used.every((id) => card(what, id) || card(questions, id)));
-  check(data.current === null || (['c', 'w'].includes(data.current) && data[data.current]));
-  check(!data.finished || (!data.c && !data.w && !data.draft));
+  check(data.used.every((id) => card(what, id) || card(questions, id) || card(juryCards, id)));
+  check(data.current === null || (['c', 'w', 'j'].includes(data.current) && data[data.current]));
+  check(!data.finished || (!data.c && !data.w && !data.j && !data.draft));
   function verifyLog(log) {
     check(Array.isArray(log.events) && Array.isArray(log.rounds));
     check(new Set(log.events.map((e) => e.id)).size === log.events.length);
     for (const r of log.rounds)
-      check(validId(r.id) && ['c', 'w'].includes(r.g) && typeof r.title === 'string' && int(r.date));
+      check(validId(r.id) && ['c', 'w', 'j'].includes(r.g) && typeof r.title === 'string' && int(r.date));
     for (const e of log.events) {
       check(
         validId(e.id) &&
           points(e.delta) &&
-          ['c', 'w', 'm'].includes(e.g) &&
+          ['c', 'w', 'j', 'm'].includes(e.g) &&
           int(e.date) &&
           typeof e.label === 'string'
       );
-      if (e.card) check(card(e.g === 'w' ? questions : what, e.card));
+      if (e.card) check(card(e.g === 'w' ? questions : e.g === 'j' ? charges : what, e.card));
       if (e.tally) check(points(e.tally));
       if (e.card && e.g === 'w') check(playerList(e.selected) && playerList(e.correct));
       if (e.card && e.g === 'c') check(ids.includes(e.actor) && int(e.ms) && e.ms >= 0);
@@ -160,12 +163,32 @@ export function validate(data) {
         w.forecasts.every((v) => v === null || ids.includes(v))
     );
   }
+  if (data.j) {
+    const j = data.j;
+    check(j.type === 'j' && data.rounds.some((r) => r.g === 'j' && r.id === j.id));
+    check(playerList(j.roster) && j.roster.length >= 2 && playerList(j.order) &&
+      j.order.length === j.roster.length && j.order.every(i => j.roster.includes(i)));
+    check(int(j.turn) && int(j.limit) && j.turn > 0 && j.turn <= j.limit && j.limit <= 21);
+    check(j.defendant === j.order[(j.turn - 1) % j.order.length]);
+    check(card(charges, j.card) && card(clues, j.clue) && (j.twist === null || card(twists, j.twist)));
+    for (const list of [j.cats, j.evidence]) check(playerList(list) && list.length && list.every(i => i < 4));
+    check([j.acquitPoints, j.juryPoints].every((n) => [0,1,2,3,5].includes(n)));
+    check(typeof j.surprise === 'boolean' && juryTimes.includes(j.time) && points(j.delta));
+    check(['brief', 'plea', 'jury', 'result', 'end'].includes(j.phase));
+    check(j.started === null || int(j.started));
+    if (['plea', 'jury'].includes(j.phase)) check(int(j.started));
+    if (j.phase !== 'result' && j.phase !== 'end') {
+      check(j.ballots && typeof j.ballots === 'object' && !Array.isArray(j.ballots));
+      check(Object.keys(j.ballots).length < jurors(j).length &&
+        Object.entries(j.ballots).every(([i, vote]) => jurors(j).map(String).includes(i) && typeof vote === 'boolean'));
+    }
+  }
   if (draft)
     check(
-      (draft.origin === 'rank' || (['c', 'w'].includes(draft.origin) && data[draft.origin])) &&
+      (draft.origin === 'rank' || (['c', 'w', 'j'].includes(draft.origin) && data[draft.origin])) &&
         validId(draft.id) &&
         points(draft.delta) &&
-        ['c', 'w', 'm'].includes(draft.g) &&
+        ['c', 'w', 'j', 'm'].includes(draft.g) &&
         ids.includes(draft.focus)
     );
   return data;
@@ -230,7 +253,7 @@ export function download(blob, name) {
 }
 export function backup() {
   const copy = JSON.parse(JSON.stringify(D));
-  // No transient selections are persisted. Votes are only ever stored as totals.
+  // An unfinished local trial includes the accepted juror choices until the verdict.
   download(
     new Blob([JSON.stringify(copy)], { type: 'application/json' }),
     'igruliki-' + new Date().toISOString().slice(0, 10) + '.json'

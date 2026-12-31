@@ -1,3 +1,4 @@
+import { setupTrial, localOptions, editTrial, beginTrial, localTrial, tickTrial, playTrial, lockTrial } from './jury-local.js';
 import { D, save, replace, backup, validate, newNight, append } from './storage.js';
 import { ids, zero, uid, toggle, gameName } from './players.js';
 import { main, ghost, title, preview, toast, celebrate, $ } from './ui.js';
@@ -50,6 +51,8 @@ const app = $('#app'),
   modal = $('#dialog');
 const screens = {
   home,
+  trial: localOptions,
+  j: localTrial,
   rounds: roundList,
   cOptions: () => cOptions(category),
   c: () => crocView(locked),
@@ -73,6 +76,8 @@ function hidePeek() {
   }
 }
 function privacy() {
+  lockTrial();
+  if (page === 'j' && D.j.phase === 'jury') render();
   hidePeek();
   ballot = null;
   locked = true;
@@ -106,6 +111,7 @@ function confirmBox(t, desc, yes, fn) {
   $('#dialog button:last-child').focus({ preventScroll: true });
 }
 function go(next) {
+  lockTrial();
   if (page === 'online') quitOnline();
   hidePeek();
   dismiss();
@@ -127,6 +133,7 @@ function render(keep = false) {
   document.body.classList.toggle('still', !D.prefs.motion);
   document.body.dataset.page = page;
   document.body.dataset.theme =
+    ['j', 'trial'].includes(page) ? 'jury' :
     ['cats', 'w', 'wOptions'].includes(page) || (page === 'draft' && D.draft?.g === 'w')
       ? 'purple'
       : ['rank', 'award', 'final'].includes(page)
@@ -175,7 +182,7 @@ function render(keep = false) {
       if (a !== b) requestAnimationFrame(frame);
     }
   }
-  if (page === 'c' || page === 'draw' || page === 'w') clock();
+  if (['c', 'draw', 'w', 'j'].includes(page)) clock();
 }
 async function preparePoster() {
   const box = $('#poster');
@@ -193,6 +200,12 @@ async function preparePoster() {
 }
 // The interval only refreshes the UI. The persisted wall clock is authoritative.
 function clock() {
+  if (page === 'j' && tickTrial()) {
+    ping(770, 200);
+    save();
+    render();
+    return;
+  }
   if ((page === 'draw' || (page === 'c' && !locked)) && D.c?.phase === 'clock') {
     if (tick(D.c)) {
       dismiss();
@@ -302,17 +315,17 @@ function clearScores(type, value) {
         }
       if (D.draft && matches(D.draft)) D.draft = null;
       if (!all) {
-        for (const g of ['c', 'w']) {
+        for (const g of ['c', 'w', 'j']) {
           const s = D[g];
           if (!s || !(game ? g === value : s.id === value)) continue;
-          released.add(s.what || s.deck[s.index]);
+          released.add(g === 'j' ? s.card : g === 'c' ? s.what : s.deck[s.index]);
           D[g] = null;
-          if (D.current === g) D.current = D.c ? 'c' : D.w ? 'w' : null;
+          if (D.current === g) D.current = D.c ? 'c' : D.w ? 'w' : D.j ? 'j' : null;
         }
         const resetRound = D.rounds.find((r) => r.id === value);
         resetRound?.drawn?.forEach((id) => released.add(id));
         D.used = D.used.filter((id) =>
-          game ? !id.startsWith(value === 'w' ? 'q' : 'c') : !released.has(id)
+          game ? !id.startsWith(value === 'w' ? 'q' : value) : !released.has(id)
         );
         D.rounds = D.rounds.filter((r) => (game ? r.g !== value : r.id !== value));
       }
@@ -324,13 +337,15 @@ function clearScores(type, value) {
 }
 function resetCards(g) {
   confirmBox('Вернуть карточки в колоду?', 'Набранные очки и история сохранятся.', 'Вернуть', () => {
-    D.used = D.used.filter((id) => (g === 'c' ? id.startsWith('q') : g === 'w' ? id.startsWith('c') : false));
-    if (g !== 'w' && D.c) {
+    D.used = D.used.filter((id) => g !== 'all' && !id.startsWith(g === 'w' ? 'q' : g));
+    if ((g === 'c' || g === 'all') && D.c) {
       D.c.recent = [];
       if (D.c.what && D.c.phase !== 'end') D.used.push(D.c.what);
     }
-    if (g !== 'c' && D.w && D.w.phase !== 'end') D.used.push(D.w.deck[D.w.index]);
-    notice('Карточки возвращены · ' + (g === 'all' ? 'обе игры' : gameName(g)));
+    if ((g === 'w' || g === 'all') && D.w && D.w.phase !== 'end') D.used.push(D.w.deck[D.w.index]);
+    if ((g === 'j' || g === 'all') && D.j && D.j.phase !== 'end')
+      D.used.push(...[D.j.card, D.j.clue, D.j.twist].filter(Boolean));
+    notice('Карточки возвращены · ' + (g === 'all' ? 'все игры' : gameName(g)));
     save();
     render(true);
     toast('Колода обновлена');
@@ -371,7 +386,7 @@ function handle(full) {
   const [a, v, x] = full.split(':'),
     n = Number(v);
   const { c, w, draft: d, prefs: p } = D;
-  if (D.finished && ['rounds', 'cats', 'resetCards', 'resetGame', 'resetRound', 'resetScores'].includes(a))
+  if (D.finished && ['trial', 'rounds', 'cats', 'resetCards', 'resetGame', 'resetRound', 'resetScores'].includes(a))
     return newEvening();
   if (a === 'ok') {
     const fn = confirmAction;
@@ -382,6 +397,28 @@ function handle(full) {
   if (a === 'dismiss') return dismiss();
   if (['home', 'settings', 'rank', 'history', 'rounds', 'cats', 'draft', 'final'].includes(a)) return go(a);
   switch (a) {
+    case 'trial':
+      setupTrial();
+      return go('trial');
+    case 'court': {
+      if (page === 'trial') {
+        if (v === 'refill') return resetCards('j');
+        if (v === 'start') return start('j', () => {
+          if (beginTrial()) resume('j');
+        });
+        editTrial(v, x, full.split(':')[3]);
+        return render(true);
+      }
+      if (page !== 'j') return;
+      const proceed = () => {
+        const delta = playTrial(v, x);
+        render();
+        if (delta?.some(Boolean)) chime();
+        if (D.j.phase === 'end') celebrate();
+      };
+      if (v === 'skip') return confirmBox('Пропустить дело?', 'Очки за него не начислятся.', 'Пропустить', proceed);
+      return proceed();
+    }
     // Charades and shared preferences
     case 'resume':
       resume(v);

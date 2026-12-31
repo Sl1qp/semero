@@ -22,4 +22,4 @@ export function shuffle(list) {
   return a;
 }
 export const toggle = (arr, id) => (arr.includes(id) ? arr.filter((i) => i !== id) : [...arr, id]);
-export const gameName = (g) => ({ c: 'Крокодил', w: 'Кто из нас?', m: 'Вечер' })[g];
+export const gameName = (g) => ({ c: 'Крокодил', w: 'Кто из нас?', j: 'Суд присяжных', m: 'Вечер' })[g];

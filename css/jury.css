@@ -1,0 +1,311 @@
+body[data-theme='jury'] {
+  --accent: #ff956f;
+}
+.banner.court,
+.netGame.j {
+  background: #ff966f;
+}
+.court .heroArt {
+  height: 98%;
+  width: 52%;
+  bottom: -1%;
+  right: 0;
+}
+.court .heroArt img {
+  object-fit: contain;
+  object-position: center bottom;
+}
+.court .gameTitle {
+  font-size: min(4.3cqw, 4.1dvh);
+  margin: 9px 0 5px;
+  line-height: 1.04;
+}
+.court .play {
+  margin-top: 13px;
+}
+.netGame.j {
+  grid-column: 1 / -1;
+  min-height: 102px;
+  align-items: center;
+  padding-inline: 5%;
+  text-align: left;
+}
+.netGame.j img {
+  height: 98%;
+  top: auto;
+  bottom: -2%;
+  width: 42%;
+  left: auto;
+  right: 7%;
+}
+.netGame.j b {
+  max-width: 46%;
+  text-wrap: balance;
+}
+.courtIntro,
+.caseHeading,
+.casePerson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.courtIntro {
+  min-height: 115px;
+  padding: 14px 0 14px 20px;
+  background: var(--accent);
+  color: #141417;
+  border-radius: 26px;
+  position: relative;
+  overflow: hidden;
+}
+.courtIntro > div {
+  max-width: 58%;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.courtIntro b {
+  font: 850 clamp(20px, 5.3vw, 29px) / 1.08 var(--title);
+  letter-spacing: -0.05em;
+}
+.courtIntro img {
+  width: 45%;
+  height: 97%;
+  position: absolute;
+  bottom: -1%;
+  right: 0;
+  object-position: bottom;
+}
+.courtJudge {
+  width: min(66%, 240px);
+  margin: auto;
+}
+.courtRules {
+  color: #e8e5e3;
+  line-height: 1.45;
+}
+.caseNote {
+  padding: 0 16px 16px;
+  font-size: 15px;
+}
+.caseList,
+.casePapers {
+  display: grid;
+  gap: 9px;
+}
+.caseList button {
+  background: var(--panel);
+  text-align: left;
+  padding: 12px 16px;
+  border-radius: 16px;
+  justify-content: start;
+  min-height: 52px;
+  border: 1px solid transparent;
+}
+.caseList button.on {
+  background: #ff966f10;
+  border-color: #ff966f66;
+}
+.caseList i {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--bg);
+  background: #39393e;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.caseList .on i {
+  background: var(--accent);
+}
+.caseList b {
+  margin-left: auto;
+  color: var(--accent);
+}
+.caseHeading {
+  font-size: 15px;
+}
+.caseHeading span {
+  color: var(--accent);
+  font-weight: 700;
+}
+.casePerson {
+  justify-content: start;
+}
+.casePerson h2 {
+  margin: 2px 0 0;
+  font-size: clamp(20px, 5vw, 26px);
+  overflow-wrap: anywhere;
+}
+.casePerson small {
+  font-size: 13px;
+}
+.casePerson > img {
+  width: 25%;
+  height: 68px;
+  margin-left: auto;
+}
+#caseClock {
+  margin-left: auto;
+  font: 800 clamp(22px, 6vw, 32px) / 1 var(--title);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+#caseClock.urgent {
+  color: #ff616e;
+}
+.casePaper {
+  position: relative;
+  border-radius: 20px;
+  padding: clamp(16px, 4.6vw, 25px);
+  background: #fff3da;
+  color: #201918;
+  overflow-wrap: anywhere;
+}
+.casePaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(../assets/icons/grain.png);
+  mix-blend-mode: multiply;
+  opacity: 0.09;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.casePaper span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 850;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+.casePaper b {
+  font-weight: 760;
+  display: block;
+  font-size: clamp(18px, 4.7vw, 24px);
+  line-height: 1.23;
+  letter-spacing: -0.025em;
+}
+.casePaper.charge span {
+  color: #9c371e;
+}
+.casePaper.clue {
+  background: #e4d8ff;
+}
+.casePaper.clue span {
+  color: #593696;
+}
+.casePaper.twist {
+  background: var(--accent);
+  border: 2px dashed #63280f;
+  outline: 4px solid var(--accent);
+  margin: 5px 4px;
+}
+body:not(.still) .casePaper.twist {
+  animation: evidence 0.4s ease-out;
+}
+@keyframes evidence {
+  from {
+    opacity: 0;
+    transform: scale(0.93) rotate(-2deg);
+  }
+}
+.ruling {
+  padding: 25px 14px;
+  background: #ccf65c13;
+  border-radius: 24px;
+  color: var(--lime);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.ruling > b {
+  transform: rotate(-3deg);
+  text-transform: uppercase;
+  border: 3px double;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font: 900 clamp(18px, 5vw, 28px) / 1.25 var(--title);
+  letter-spacing: -0.04em;
+}
+.ruling div {
+  color: var(--paper);
+}
+.ruling.guilty {
+  color: var(--accent);
+  background: #ff966f15;
+}
+.ruling.skipped {
+  color: var(--muted);
+  background: var(--panel);
+}
+.courtBallot button {
+  font-size: 17px;
+}
+.courtBallot button:first-child {
+  background: var(--lime);
+}
+.netEvent p {
+  overflow-wrap: anywhere;
+}
+.tvLayout .casePaper b {
+  font-size: clamp(20px, 2vw, 32px);
+}
+
+@media (max-width: 760px) {
+  main.home .banner {
+    height: clamp(182px, calc((100dvh - 268px - var(--safe)) / 3), 236px);
+  }
+  main.home .bannerText {
+    padding-block: 13px;
+  }
+  main.home .gameTitle {
+    margin-top: 8px;
+  }
+  main.home .banner .play {
+    margin-top: auto;
+    height: 44px;
+  }
+  main.home .court .bannerText {
+    padding-block: 12px;
+  }
+  main.home .court .gameTitle {
+    font-size: min(5.35cqw, 26px);
+    line-height: 1.04;
+    margin-block: 5px;
+  }
+  main.home .court .subtitle {
+    max-width: 42cqw;
+    font-size: 14px;
+  }
+  main.home .court .heroArt {
+    width: 54%;
+    right: -6%;
+    height: 87%;
+  }
+}
+@media (min-width: 761px) {
+  main.home .court .bannerText {
+    justify-content: center;
+    padding-block: 6px;
+  }
+  main.home .court .gameTitle {
+    font-size: min(3.85cqw, 3.8dvh);
+    word-spacing: 0.08em;
+  }
+  main.home .court .gameTitle br {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:not(.still) .casePaper.twist {
+    animation: none;
+  }
+}
