@@ -3,6 +3,11 @@ import { what } from '../../../data/crocodile-what.js';
 import { methods } from '../../../data/crocodile-how.js';
 import { questions } from '../../../data/who-questions.js';
 
+import {
+  juryCounts, caseLimit, juryTimes, caseOrder, openCase, startPlea, closePlea,
+  publicCase, castVerdict, settleCase,
+} from '../../../js/jury-rules.js';
+
 const ids = [0, 1, 2, 3, 4, 5, 6];
 const occupied = (s) => ids.filter((i) => s.seats[i]);
 // Existing seven-player rounds predate the roster field.
@@ -70,7 +75,27 @@ function next(s, opts) {
   deal(s, g);
   s.game = g;
 }
+function startTrial(s, b) {
+  const roster = occupied(s);
+  check(roster.length >= 2, 'Нужны хотя бы два игрока');
+  const o = {
+    type: 'j', roster, order: caseOrder(roster, b.shuffle === true),
+    cats: list(b.cats, 3), evidence: list(b.evidence, 3),
+    time: choice(b.time, juryTimes), circles: choice(b.circles, [1, 2, 3]),
+    surprise: b.surprise === true, acquitPoints: points(b.acquitPoints), juryPoints: points(b.juryPoints),
+  };
+  o.limit = caseLimit(o, juryCounts(s.used), roster.length);
+  check(o.limit, 'Выбери категории с новыми обвинениями и уликами');
+  s.played = standings(s);
+  s.options = o;
+  s.game = openCase(o, s.used, 1);
+}
+function logTrial(s, now) {
+  const { card, clue, twist, delta, skip, guilty, convict, defendant } = s.game;
+  log(s, { type: 'j', at: now, card, clue, twist, delta, skip, guilty, convict, defendant });
+}
 function start(s, b) {
+  if (b.type === 'j') return startTrial(s, b);
   const w = choice(b.type, ['w', 'c']) === 'w';
   const o = { type: b.type, cats: list(b.cats, w ? 6 : 4), random: w ? !!b.random : true, turn: 0 };
   o.roster = occupied(s);
@@ -200,10 +225,30 @@ export function move(s, device, b, now = Date.now()) {
       check(!g);
       start(s, b);
       break;
+    case 'refillCourt':
+      control();
+      check(!g);
+      s.used = s.used.filter((id) => !id.startsWith('j'));
+      break;
     case 'resetDeck':
       control();
       check(!g);
       s.used = [];
+      break;
+    case 'plead':
+      check(g?.type === 'j' && (host || g.defendant === i));
+      phase('brief');
+      startPlea(g, now);
+      break;
+    case 'deliberate':
+      check(g?.type === 'j' && (host || g.defendant === i));
+      phase('plea');
+      closePlea(g, now);
+      break;
+    case 'verdict':
+      check(g?.type === 'j' && castVerdict(g, i, b.guilty, now), 'Голос не принят. Проверь этап и свою роль');
+      if (g.phase !== 'result') return;
+      logTrial(s, now);
       break;
     case 'swap':
       actor();
@@ -283,12 +328,21 @@ export function move(s, device, b, now = Date.now()) {
       break;
     case 'skip':
       check(g && g.phase !== 'result' && (host || i === g.actor));
+      if (g.type === 'j') {
+        settleCase(g, now, true);
+        logTrial(s, now);
+        break;
+      }
       if (g.type === 'c') stop(g, now);
       result(s, now, true);
       break;
     case 'next':
       control();
       phase('result');
+      if (g.type === 'j') {
+        s.game = g.turn >= g.limit ? null : openCase(s.options, s.used, g.turn + 1);
+        break;
+      }
       if (g.turn >= g.limit || !available(s, g).length) s.game = null;
       else next(s, { ...s.options, turn: g.turn });
       break;
@@ -343,9 +397,14 @@ export function view(row, device, tv = false, now = Date.now()) {
   out.finishedAt = s.finishedAt;
   const g = s.game;
   if (!g) {
+    out.juryCounts = juryCounts(s.used);
     out.left = [what, questions].map((deck) =>
       ids.map((cat) => deck.filter((c) => c.cat === cat && !s.used.includes(c.id)).length)
     );
+    return out;
+  }
+  if (g.type === 'j') {
+    out.game = publicCase(g, me, now);
     return out;
   }
   const done = g.phase === 'result';

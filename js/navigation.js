@@ -67,12 +67,18 @@ export function home() {
     modeBar('home') +
     (D.finished ? main('final', icon('rank') + 'Итоги вечера') : '') +
     (D.draft ? main('draft', icon('pen') + 'Продолжить начисление') : '') +
-    ['c', 'w']
+    ['c', 'w', 'j']
       .filter((g) => D[g] && D[g].phase !== 'end')
       .map((g) => main('resume:' + g, icon('play') + 'Продолжить игру · ' + gameName(g)))
       .join('') +
     banner(true) +
     banner(false) +
+    btn('trial', `
+      <span class="dots"></span><span class="heroArt">${img('games/jury')}</span>
+      <span class="bannerText"><span class="tag">${icon('cards', 17)}70 дел · 18+</span>
+      <span class="gameTitle">Суд <br> присяжных</span>
+      <span class="subtitle">Оправдайся, если сможешь</span>
+      <span class="play">Играть ${icon('arrow', 23)}</span></span>`, 'banner court') +
     btn(
       'rank',
       `<span class="ratingTitle">${img('games/cup')}<b>Рейтинг вечера</b></span>
@@ -122,6 +128,7 @@ export function settings() {
     actionRow('resetCards:all', 'Использованные карточки') +
     actionRow('resetGame:c', 'Крокодил') +
     actionRow('resetGame:w', 'Кто из нас?') +
+    actionRow('resetGame:j', 'Суд присяжных') +
     actionRow('resetScores', 'Общий счёт') +
     (D.rounds.length
       ? '<h3>Отдельные раунды</h3>' +

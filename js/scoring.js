@@ -1,3 +1,4 @@
+import { charges } from '../data/jury.js';
 import { players, ids, names, zero, uid, gameName } from './players.js';
 import { D, append } from './storage.js';
 import {
@@ -61,7 +62,7 @@ export function stats(events) {
         guess[e.guesser]++;
         if (!fastest || e.ms < fastest.ms) fastest = e;
       }
-    } else if (!e.skip) {
+    } else if (e.g === 'w' && !e.skip) {
       for (const i of e.selected) chosen[i]++;
       for (const i of e.correct) predict[i]++;
       if (
@@ -146,6 +147,7 @@ export function ranking(tab) {
         ['all', 'Общий'],
         ['c', 'Крокодил'],
         ['w', 'Кто из нас?'],
+        ['j', 'Суд присяжных'],
         ['current', 'Текущий раунд', !D[D.current]],
       ],
       tab
@@ -233,7 +235,7 @@ export function journal(log = D) {
     [...log.events]
       .reverse()
       .map((e) => {
-        const card = e.card && (e.g === 'w' ? questions : what).find((v) => v.id === e.card);
+        const card = e.card && (e.g === 'w' ? questions : e.g === 'j' ? charges : what).find((v) => v.id === e.card);
         return `<article class="event ${e.void || e.reset ? 'muted' : ''}"><small>${new Date(e.date).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })} · ${gameName(e.g)}</small><h3>${e.label}</h3>
  ${card ? '<p>' + card.text + '</p>' : ''}${e.info ? '<p>' + e.info + '</p>' : ''}
  ${e.notice ? '' : preview(e.delta)}${e.void ? '<small>Отменено</small>' : e.reset ? '<small>Счёт сброшен</small>' : !old && !D.finished && undoable(e) ? btn('undo:' + e.id, icon('undo', 17) + ' Отменить', 'textBtn') : ''}</article>`;
@@ -252,6 +254,7 @@ export function profile(i) {
   const values = [
     ['Крокодил', scoreText(earned('c').n)],
     ['Кто из нас?', scoreText(earned('w').n)],
+    ['Суд присяжных', scoreText(earned('j').n)],
     ['Успешные объяснения', explain[i] + ' из ' + participation[i]],
     ['Угаданные задания', guess[i]],
     ['Самый быстрый ответ', fastest ? (fastest.ms / 1000).toFixed(1) + ' с' : '—'],

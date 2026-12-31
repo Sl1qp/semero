@@ -1,4 +1,4 @@
-const VERSION='f7ffdc7feea39e0e';
+const VERSION='e2305ded25af9e77';
 const FILES=[
  [
   "assets/avatars/0.webp",
@@ -613,6 +613,10 @@ const FILES=[
   "uCrD61r49vZOGOua4Vr54cQhVBnpP4fDY0khXjjpam4="
  ],
  [
+  "assets/games/jury.webp",
+  "FuW8HDc4HW1Q+rNcdwC73jv7DANeyNb8EwoUtsHApvY="
+ ],
+ [
   "assets/games/logo.webp",
   "iCayRFuL94kzHXCKBeeHvsfYC6POag3gM8gTMRi3HUQ="
  ],
@@ -797,6 +801,10 @@ const FILES=[
   "p/5VcIplOCuxyc7//0Qi6+maW5QYgzk2KXfwr0ai6A4="
  ],
  [
+  "css/jury.css",
+  "tw11IKvppIVZgMhvpNIkyF2xsZkXBCVNV6rgz8VkNZY="
+ ],
+ [
   "css/online.css",
   "Y8DVySvI1E29NZD5CdVn8lxZi0vjMrntxO1y3uAY86c="
  ],
@@ -817,16 +825,20 @@ const FILES=[
   "x3Lv4o9nuuNl3nI3G06hCfoCggZFEXaKRBK/t4u2iu8="
  ],
  [
+  "data/jury.js",
+  "gfHh9tqsslvVH7XjJgs96VzfpLoNY4biR2FAD/OHq2I="
+ ],
+ [
   "data/who-questions.js",
   "AaQQe+Q+9yGaqkbocU7aBA8prEkPlITMHgCPNDSiHz8="
  ],
  [
   "index.html",
-  "zOk3lB/94yPrWreaCEJ9uv4LxwFxntnDcgMIQNR62qM="
+  "rhSdkUCOO8WSF3huA1mUSQlWyJN/yyBcx/doZE8w2E8="
  ],
  [
   "js/app.js",
-  "7jevfbZxA6uVpUHgVMNBCu1MQqFeWiwQQX/ubGLPklc="
+  "Qyj56DXWhkkwTOXMmOjhLcQbjamoVSFuzu41rsMYh/I="
  ],
  [
   "js/board.js",
@@ -845,8 +857,20 @@ const FILES=[
   "f7WF038yjESJ1WXxv9IU3yMjaii1G/ZVUa3U08qLHXg="
  ],
  [
+  "js/jury-local.js",
+  "zo/KnRN3+4qpEY21A81/Xav7P3myi/pPzCcwZcIBG6Y="
+ ],
+ [
+  "js/jury-rules.js",
+  "flaKXsYUZpgd9GaIYp7X4LmHGNRcyw1R8BUpFBAIAug="
+ ],
+ [
+  "js/jury-view.js",
+  "OK9GGkdI/j+ELb0pLdvn90NbzRTH6f3DYG37ysEFd4E="
+ ],
+ [
   "js/navigation.js",
-  "zEB9VRJluvCJM7x7a+mbzvZRY+EQRs09ucoivJHSGnE="
+  "ht3zNvo5WsY1hFLxmPPpc3pq36hyjvuixNSuWC4NEc8="
  ],
  [
   "js/offline.js",
@@ -854,15 +878,15 @@ const FILES=[
  ],
  [
   "js/online.js",
-  "BRZzQTbzf0noxn0oSwCe1NCVVFxjAae9CBXfvNqh09I="
+  "vAESpJtd2XhP3XSi1wugVrky1JMR+FF5o7A8V8oMdog="
  ],
  [
   "js/players.js",
-  "p/88JqASpuqp5GqRQVgiJHsc8VTclFTDmG647jcUAvw="
+  "URbNagVFmPQOb8lBiHYWSQoMDgU2o3j/k1wLyHLis3I="
  ],
  [
   "js/results.js",
-  "mrrVaBL8tK2Svj4oe/oAi+ZHGO3xfwvnW9Rh407nJRQ="
+  "hiXs2BxRVspx2DFClTGZVLST2cVkBH0fJ1wG4vcFc1I="
  ],
  [
   "js/room-transport.js",
@@ -870,15 +894,15 @@ const FILES=[
  ],
  [
   "js/room-view.js",
-  "Z4nGbPEyX7/GVVWaNjnjVia94db1Bj/OtzwqeQbsuaE="
+  "dTrKfK9iwkNpa9P8/QsS8qb2SH4egDqW22Mjbx7ZDpc="
  ],
  [
   "js/scoring.js",
-  "OzB2QLj84uY7HcQirVSKpwt3Mp4dWB3hTlCqXWKuJ7Q="
+  "h/mmBZB6jNqDaoCqTqUOTbD/nX7fSTzMlvC+JbChmgQ="
  ],
  [
   "js/storage.js",
-  "Kl8BvWQ7qaHdKCg5YN6VohOsRIRwZp486C8XlbuqrEk="
+  "lQ28jagSZBj3OwvMDLoExUGExCjU+EOD4soCdyjpUwc="
  ],
  [
   "js/timer.js",

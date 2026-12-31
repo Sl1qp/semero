@@ -42,6 +42,7 @@ export function finish() {
   D.finished = { date: Date.now(), awards: awardsFor(D) };
   D.c = null;
   D.w = null;
+  D.j = null;
   D.current = null;
   D.draft = null;
 }

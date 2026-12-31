@@ -1,3 +1,5 @@
+import { trialView, trialOptions, trialHistory } from './jury-view.js';
+import { exhibit } from '../data/jury.js';
 import { players, ids, names } from './players.js';
 import {
   icon,
@@ -31,7 +33,7 @@ const B = (a, label, cl = '', off = false, extra = '') => btn('net:' + a, label,
 const pair = (...items) => '<div class="pair">' + items.join('') + '</div>';
 const intro = (title, desc) =>
   '<section class="center netIntro"><h2>' + title + '</h2><p>' + desc + '</p></section>';
-const gameTitles = { w: 'Кто из нас?', c: 'Крокодил' };
+const gameTitles = { w: 'Кто из нас?', c: 'Крокодил', j: 'Суд присяжных' };
 const card = (id) => [...questions, ...what].find((v) => v.id === id);
 export const cheerSet = ['🔥', '😂', '👏', '💀'];
 export const invite = (code) => location.origin + location.pathname + '#room/' + code;
@@ -181,7 +183,7 @@ function ticket(r, tv) {
 const gameButton = (k) =>
   B(
     'options:' + k,
-    img('games/' + (k === 'c' ? 'croc' : 'who')) + '<b>' + gameTitles[k] + '</b>' + icon('arrow'),
+    img('games/' + ({ c: 'croc', w: 'who', j: 'jury' })[k]) + '<b>' + gameTitles[k] + '</b>' + icon('arrow'),
     'netGame ' + k
   );
 function members(r, u, manage = false) {
@@ -218,7 +220,7 @@ function lobby(r, u) {
   let start = '';
   if (host) {
     if (n === ids.length || (n >= 2 && u.panel === 'games')) {
-      start = '<h3>Во что играем?</h3><div class="netGames">' + gameButton('c') + gameButton('w') + '</div>';
+      start = '<h3>Во что играем?</h3><div class="netGames">' + gameButton('c') + gameButton('w') + gameButton('j') + '</div>';
     } else {
       start = P('games', icon('play') + 'Начать сейчас', n < 2) +
         '<p class="center">' + (n < 2 ? 'Пригласи ещё хотя бы одного игрока.' : 'Можно играть неполным составом.') + '</p>';
@@ -253,6 +255,7 @@ function menu(r, u) {
   );
 }
 function selection(r, u) {
+  if (u.opts.type === 'j') return trialOptions(u.opts, r.juryCounts, ids.filter(i => r.seats[i]));
   const o = u.opts,
     w = o.type === 'w',
     counts = r.left[w ? 1 : 0],
@@ -580,7 +583,7 @@ function ranking(r, u) {
   const manage = !r.final && r.me === r.host && (!r.game || r.game.phase === 'result');
   const stats =
     r.me >= 0
-      ? r.history.filter((e) => e.actor === r.me || e.guesser === r.me || e.correct?.includes(r.me))
+      ? r.history.filter((e) => e.defendant === r.me || e.actor === r.me || e.guesser === r.me || e.correct?.includes(r.me))
       : null;
   return (
     (r.final
@@ -618,7 +621,7 @@ function ranking(r, u) {
     (stats
       ? '<div class="netFacts">' +
         [
-          ['Ходы', stats.filter((e) => e.actor === r.me).length],
+          ['Ходы', stats.filter((e) => e.actor === r.me || e.defendant === r.me).length],
           ['Ответы', stats.filter((e) => e.guesser === r.me).length],
           ['Прогнозы', stats.filter((e) => e.correct?.includes(r.me)).length],
         ]
@@ -633,8 +636,9 @@ function ranking(r, u) {
           .map(
             (e) =>
               '<article class="netEvent"><b>' +
-              (e.type === 'manual' ? 'Вручную' : card(e.card).text) +
+              (e.type === 'manual' ? 'Вручную' : e.type === 'j' ? trialHistory(e) : card(e.card).text) +
               '</b>' +
+              (e.type === 'j' ? '<p>' + [e.card, e.clue, e.twist].filter(Boolean).map(exhibit).join('<br>') + '</p>' : '') +
               preview(e.delta) +
               '</article>'
           )
@@ -646,8 +650,9 @@ function ranking(r, u) {
 }
 function game(r, u) {
   const g = r.game;
-  return (
-    '<div class="netRow"><h3>' +
+  const content = g.type === 'j'
+    ? trialView(g, r.roster, r.me, r.me === r.host)
+    : '<div class="netRow"><h3>' +
     gameTitles[g.type] +
     '</h3><b>' +
     (g.type === 'w' ? 'Вопрос' : 'Ход') +
@@ -656,10 +661,12 @@ function game(r, u) {
     ' / ' +
     g.limit +
     '</b></div>' +
-    (g.type === 'w' ? ballot(r, u) : croc(r, u)) +
+    (g.type === 'w' ? ballot(r, u) : croc(r, u));
+  return (
+    content +
     (r.me === r.host || r.me === g.actor
       ? g.phase !== 'result'
-        ? B('skip', 'Пропустить ' + (g.type === 'w' ? 'вопрос' : 'ход'), 'netText')
+        ? B('skip', 'Пропустить ' + (g.type === 'w' ? 'вопрос' : g.type === 'j' ? 'дело' : 'ход'), 'netText')
         : ''
       : '') +
     (u.tv ? '' : '<div class="netCheers">' + cheerSet.map((s, i) => B('cheer:' + i, s)).join('') + '</div>')

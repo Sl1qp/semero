@@ -1,3 +1,5 @@
+import { juryDefaults } from './jury-rules.js';
+import { trialClock } from './jury-view.js';
 import { players, ids, toggle } from './players.js';
 import { toast, celebrate, $ } from './ui.js';
 import { chime, ping } from './timer.js';
@@ -81,6 +83,8 @@ function redraw(keep = false) {
   document.body.dataset.theme =
     room?.final || u.panel === 'ranking'
       ? 'gold'
+      : g?.type === 'j' || (u.opts?.type === 'j' && u.panel === 'options')
+        ? 'jury'
       : g?.type === 'w' || (u.opts?.type === 'w' && u.panel === 'options') || (u.tv && !room)
         ? 'purple'
         : 'green';
@@ -113,6 +117,13 @@ function clock() {
   const g = room?.game,
     now = Date.now() + u.offset;
   if (!g) return;
+  if (g.type === 'j') {
+    if (trialClock(g, now) && !u.reading && now >= (u.checkTrial || 0)) {
+      u.checkTrial = now + 1000;
+      refresh();
+    }
+    return;
+  }
   const point = $('#pointTime'),
     time = $('#netTime');
   if (point) {
@@ -185,7 +196,7 @@ async function refresh(rev) {
 }
 function accept({ data: r, lag, offset }, force = false) {
   const prev = room;
-  if (prev && r.rev < prev.rev) return;
+  if (prev && (r.rev < prev.rev || (r.rev === prev.rev && r.now < prev.now))) return;
   if (lag < u.lag || Date.now() - u.sample > 60000) {
     u.lag = lag;
     u.offset = offset;
@@ -216,7 +227,14 @@ function accept({ data: r, lag, offset }, force = false) {
       })
       .catch(() => {});
   }
-  const change = !prev || prev.step !== r.step || prev.me !== r.me;
+  const revealed = g?.type === 'j' && g.twist && prev?.game?.phase === 'plea' && !prev.game.twist;
+  if (revealed) {
+    ping(440, 150);
+    ping(770, 200, 0.14);
+    navigator.vibrate?.(120);
+    force = true;
+  }
+  const change = !prev || prev.step !== r.step || prev.me !== r.me || prev.game?.phase !== g?.phase;
   if (change) {
     if (
       !prev ||
@@ -263,7 +281,8 @@ function accept({ data: r, lag, offset }, force = false) {
         return;
       }
     }
-    if (!g && u.panel === 'options' && String(r.seats) === String(prev.seats)) return;
+    if (!g && u.panel === 'options' && String(r.seats) === String(prev.seats) &&
+        JSON.stringify(r.juryCounts) === JSON.stringify(prev.juryCounts)) return;
   }
   redraw(!change);
 }
@@ -419,6 +438,10 @@ export function onlineAction(full) {
       return redraw();
     case 'options':
       u.panel = 'options';
+      if (k === 'j') {
+        u.opts = juryDefaults();
+        return redraw();
+      }
       u.opts = {
         type: k,
         cats: ids.filter((i) => room.left[k === 'w' ? 1 : 0][i]),
@@ -446,7 +469,7 @@ export function onlineAction(full) {
       const o = u.opts;
       if (k === 'modes' && (v >= 6 || o.modes.some((i) => i >= 6))) o.modes = [v];
       else o[k] = toggle(o[k], v);
-      if (!o.modes.length) o.modes = [6];
+      if (k === 'modes' && !o.modes.length) o.modes = [6];
       break;
     }
     case 'toggle':
@@ -455,6 +478,13 @@ export function onlineAction(full) {
     case 'set':
       u.opts[k] = v;
       break;
+    case 'refill':
+      return confirmMove('refillCourt', 'Вернуть все карточки суда?');
+    case 'plead':
+    case 'deliberate':
+      return act(a);
+    case 'verdict':
+      return act('verdict', { guilty: n === 1 });
     case 'start':
       return act('start', u.opts);
     case 'pick':
